@@ -4,8 +4,8 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-07:41:26.013 [Test worker] BATCH     HHH100501: Automatic JDBC statement batching enabled (maximum batch size 1000)
-07:41:26.013 [Test worker] BATCH     Using standard JDBC batch builder
-07:41:26.167 [Test worker] SQL       set client_min_messages = WARNING
-07:41:26.478 [Test worker] SQL       drop table if exists lab_support.probe cascade
-07:41:26.504 [Test worker] SQL       create table lab_support.probe (id bigint not null, note varchar(255), primary key (id))
+08:08:10.881 [Test worker] BATCH     HHH100501: Automatic JDBC statement batching enabled (maximum batch size 1000)
+08:08:10.881 [Test worker] BATCH     Using standard JDBC batch builder
+08:08:11.679 [Test worker] SQL       set client_min_messages = WARNING
+08:08:12.375 [Test worker] SQL       drop table if exists lab_support.probe cascade
+08:08:12.422 [Test worker] SQL       create table lab_support.probe (id bigint not null, note varchar(255), primary key (id))

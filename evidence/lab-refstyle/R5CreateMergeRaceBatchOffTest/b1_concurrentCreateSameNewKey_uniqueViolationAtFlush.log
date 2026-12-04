@@ -6,43 +6,43 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:45:05.632 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
-03:45:05.632 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
-03:45:05.633 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
-03:45:05.633 [consumer   ] NOTE      BEGIN (isolation=DEFAULT, backend pid=541)
-03:45:05.634 [batch      ] NOTE      BEGIN (isolation=DEFAULT, backend pid=549)
-03:45:05.634 [consumer   ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
-03:45:05.634 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R5B-0001]
-03:45:05.635 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
-03:45:05.635 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R5B-0001]
-03:45:05.636 [consumer   ] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
-03:45:05.636 [consumer   ] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:05.634958308Z]
-03:45:05.636 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [consumer]
-03:45:05.636 [consumer   ] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
-03:45:05.636 [consumer   ] BIND      binding parameter (4:VARCHAR) <- [M-0001]
-03:45:05.636 [consumer   ] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
-03:45:05.636 [consumer   ] BIND      binding parameter (6:VARCHAR) <- [consumer-receiver]
-03:45:05.636 [consumer   ] BIND      binding parameter (7:VARCHAR) <- [ORDERED]
-03:45:05.636 [consumer   ] BIND      binding parameter (8:NUMERIC) <- [2500]
-03:45:05.636 [consumer   ] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T03:45:05.634958308Z]
-03:45:05.636 [consumer   ] BIND      binding parameter (10:VARCHAR) <- [consumer]
-03:45:05.636 [consumer   ] BIND      binding parameter (11:VARCHAR) <- [R5B-0001]
-03:45:05.636 [batch      ] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
-03:45:05.636 [batch      ] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:05.635756508Z]
-03:45:05.636 [batch      ] BIND      binding parameter (2:VARCHAR) <- [batch]
-03:45:05.636 [batch      ] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
-03:45:05.636 [batch      ] BIND      binding parameter (4:VARCHAR) <- [M-0001]
-03:45:05.636 [batch      ] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
-03:45:05.636 [batch      ] BIND      binding parameter (6:VARCHAR) <- [batch-receiver]
-03:45:05.636 [batch      ] BIND      binding parameter (7:VARCHAR) <- [ORDERED]
-03:45:05.636 [batch      ] BIND      binding parameter (8:NUMERIC) <- [2500]
-03:45:05.636 [batch      ] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T03:45:05.635756508Z]
-03:45:05.636 [batch      ] BIND      binding parameter (10:VARCHAR) <- [batch]
-03:45:05.636 [batch      ] BIND      binding parameter (11:VARCHAR) <- [R5B-0001]
-03:45:05.658 [Test worker] NOTE      batch 가 consumer(backend 541)의 잠금 해제를 기다리는 중 — pg_blocking_pids 로 확인 (대기 중인 backend: [549])
-03:45:05.658 [consumer   ] NOTE      COMMIT 시작
-03:45:05.658 [consumer   ] NOTE      COMMIT 완료
-03:45:05.659 [Test worker] EXCEPTION batch flush (같은 키 INSERT)
+08:07:01.645 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+08:07:01.646 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+08:07:01.646 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+08:07:01.647 [consumer   ] NOTE      BEGIN (isolation=DEFAULT, backend pid=1738)
+08:07:01.648 [batch      ] NOTE      BEGIN (isolation=DEFAULT, backend pid=1748)
+08:07:01.648 [consumer   ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+08:07:01.648 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R5B-0001]
+08:07:01.649 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+08:07:01.649 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R5B-0001]
+08:07:01.649 [consumer   ] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
+08:07:01.649 [consumer   ] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T08:07:01.649066821Z]
+08:07:01.649 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [consumer]
+08:07:01.649 [consumer   ] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
+08:07:01.649 [consumer   ] BIND      binding parameter (4:VARCHAR) <- [M-0001]
+08:07:01.649 [consumer   ] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+08:07:01.649 [consumer   ] BIND      binding parameter (6:VARCHAR) <- [consumer-receiver]
+08:07:01.649 [consumer   ] BIND      binding parameter (7:VARCHAR) <- [ORDERED]
+08:07:01.649 [consumer   ] BIND      binding parameter (8:NUMERIC) <- [2500]
+08:07:01.649 [consumer   ] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T08:07:01.649066821Z]
+08:07:01.649 [consumer   ] BIND      binding parameter (10:VARCHAR) <- [consumer]
+08:07:01.649 [consumer   ] BIND      binding parameter (11:VARCHAR) <- [R5B-0001]
+08:07:01.650 [batch      ] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
+08:07:01.650 [batch      ] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T08:07:01.649652485Z]
+08:07:01.650 [batch      ] BIND      binding parameter (2:VARCHAR) <- [batch]
+08:07:01.650 [batch      ] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
+08:07:01.650 [batch      ] BIND      binding parameter (4:VARCHAR) <- [M-0001]
+08:07:01.650 [batch      ] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+08:07:01.650 [batch      ] BIND      binding parameter (6:VARCHAR) <- [batch-receiver]
+08:07:01.650 [batch      ] BIND      binding parameter (7:VARCHAR) <- [ORDERED]
+08:07:01.650 [batch      ] BIND      binding parameter (8:NUMERIC) <- [2500]
+08:07:01.650 [batch      ] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T08:07:01.649652485Z]
+08:07:01.650 [batch      ] BIND      binding parameter (10:VARCHAR) <- [batch]
+08:07:01.650 [batch      ] BIND      binding parameter (11:VARCHAR) <- [R5B-0001]
+08:07:01.672 [Test worker] NOTE      batch 가 consumer(backend 1738)의 잠금 해제를 기다리는 중 — pg_blocking_pids 로 확인 (대기 중인 backend: [1748])
+08:07:01.672 [consumer   ] NOTE      COMMIT 시작
+08:07:01.672 [consumer   ] NOTE      COMMIT 완료
+08:07:01.673 [Test worker] EXCEPTION batch flush (같은 키 INSERT)
                                      org.hibernate.exception.ConstraintViolationException: could not execute statement [ERROR: duplicate key value violates unique constraint "sample_order_pkey" |   Detail: Key (order_no)=(R5B-0001) already exists.] [insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)]
                                        caused by org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint "sample_order_pkey" |   Detail: Key (order_no)=(R5B-0001) already exists. [SQLState=23505]
                                      ---- stack trace ----
@@ -97,6 +97,6 @@ ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.o
                                      	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java)
                                      	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:185)
                                      	... 26 more
-03:45:05.659 [Test worker] NOTE      TxActor.flush 는 EntityManager.flush 를 직접 부르므로 스프링의 예외 변환을 거치지 않는다(앱에서 보는 모양은 b2)
-03:45:05.660 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
-03:45:05.660 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R5B-0001]
+08:07:01.673 [Test worker] NOTE      TxActor.flush 는 EntityManager.flush 를 직접 부르므로 스프링의 예외 변환을 거치지 않는다(앱에서 보는 모양은 b2)
+08:07:01.674 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+08:07:01.674 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R5B-0001]

@@ -6,26 +6,26 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:45:08.093 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
-03:45:08.094 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
-03:45:08.094 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
-03:45:08.095 [Test worker] SQL       insert into lab_ref.sample_memo (owner_no,title,updated_at,updated_by) values (?,?,?,?)
-03:45:08.095 [Test worker] BIND      binding parameter (1:VARCHAR) <- [M-0001]
-03:45:08.095 [Test worker] BIND      binding parameter (2:VARCHAR) <- [first]
-03:45:08.095 [Test worker] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T03:45:08.095311170Z]
-03:45:08.095 [Test worker] BIND      binding parameter (4:VARCHAR) <- [Test worker]
-03:45:08.096 [Test worker] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
-03:45:08.096 [Test worker] BIND      binding parameter (1:BIGINT) <- [3]
-03:45:08.096 [Test worker] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
-03:45:08.096 [Test worker] BIND      binding parameter (1:BIGINT) <- [3]
-03:45:08.097 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
-03:45:08.097 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
-03:45:08.097 [Test worker] SQL       update lab_ref.sample_memo set owner_no=?,title=?,updated_at=?,updated_by=? where id=?
-03:45:08.097 [Test worker] BIND      binding parameter (1:VARCHAR) <- [M-0001]
-03:45:08.097 [Test worker] BIND      binding parameter (2:VARCHAR) <- [second]
-03:45:08.097 [Test worker] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T03:45:08.097268340Z]
-03:45:08.097 [Test worker] BIND      binding parameter (4:VARCHAR) <- [Test worker]
-03:45:08.097 [Test worker] BIND      binding parameter (5:BIGINT) <- [3]
-03:45:08.097 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
-03:45:08.097 [Test worker] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
-03:45:08.097 [Test worker] BIND      binding parameter (1:BIGINT) <- [3]
+08:07:05.936 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+08:07:05.938 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+08:07:05.940 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+08:07:05.943 [Test worker] SQL       insert into lab_ref.sample_memo (owner_no,title,updated_at,updated_by) values (?,?,?,?)
+08:07:05.944 [Test worker] BIND      binding parameter (1:VARCHAR) <- [M-0001]
+08:07:05.944 [Test worker] BIND      binding parameter (2:VARCHAR) <- [first]
+08:07:05.944 [Test worker] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T08:07:05.943536864Z]
+08:07:05.944 [Test worker] BIND      binding parameter (4:VARCHAR) <- [Test worker]
+08:07:05.947 [Test worker] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+08:07:05.947 [Test worker] BIND      binding parameter (1:BIGINT) <- [3]
+08:07:05.949 [Test worker] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+08:07:05.949 [Test worker] BIND      binding parameter (1:BIGINT) <- [3]
+08:07:05.953 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
+08:07:05.953 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
+08:07:05.953 [Test worker] SQL       update lab_ref.sample_memo set owner_no=?,title=?,updated_at=?,updated_by=? where id=?
+08:07:05.953 [Test worker] BIND      binding parameter (1:VARCHAR) <- [M-0001]
+08:07:05.953 [Test worker] BIND      binding parameter (2:VARCHAR) <- [second]
+08:07:05.953 [Test worker] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T08:07:05.952897151Z]
+08:07:05.953 [Test worker] BIND      binding parameter (4:VARCHAR) <- [Test worker]
+08:07:05.953 [Test worker] BIND      binding parameter (5:BIGINT) <- [3]
+08:07:05.953 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
+08:07:05.955 [Test worker] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+08:07:05.955 [Test worker] BIND      binding parameter (1:BIGINT) <- [3]

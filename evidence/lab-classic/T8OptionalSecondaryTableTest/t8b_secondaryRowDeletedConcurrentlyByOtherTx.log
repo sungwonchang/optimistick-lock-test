@@ -6,38 +6,38 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:44:01.055 [Test worker] SQL       delete from lab_classic.classic_order_detail
-03:44:01.056 [Test worker] SQL       delete from lab_classic.classic_order_primary
-03:44:01.076 [Test worker] SQL       insert into lab_classic.classic_order_primary (field_a) values (?)
-03:44:01.076 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:44:01.078 [Test worker] SQL       insert into lab_classic.classic_order_detail (detail_note,order_id) values (?,?)
-03:44:01.078 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-detail]
-03:44:01.078 [Test worker] BIND      binding parameter (2:BIGINT) <- [1]
-03:44:01.100 [Test worker] SQL       select count(*) from lab_classic.classic_order_detail where order_id = ?
-03:44:01.100 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
-03:44:01.106 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
-03:44:01.106 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
-03:44:01.107 [tx2        ] SQL       select sto1_0.id,sto1_0.field_a,sto1_1.detail_note from lab_classic.classic_order_primary sto1_0 left join lab_classic.classic_order_detail sto1_1 on sto1_0.id=sto1_1.order_id where sto1_0.id=?
-03:44:01.107 [tx2        ] BIND      binding parameter (1:BIGINT) <- [1]
-03:44:01.109 [tx1        ] SQL       delete from lab_classic.classic_order_detail where order_id = ?
-03:44:01.109 [tx1        ] BIND      binding parameter (1:BIGINT) <- [1]
-03:44:01.110 [tx1        ] NOTE      COMMIT 시작
-03:44:01.110 [tx1        ] NOTE      COMMIT 완료
-03:44:01.110 [Test worker] NOTE      tx1 네이티브 보조 행 삭제 건수: 1
-03:44:01.111 [tx2        ] NOTE      COMMIT 시작
-03:44:01.111 [tx2        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.SecondaryTableOrder#UPDATE]
-03:44:01.116 [tx2        ] SQL       update lab_classic.classic_order_detail set detail_note=? where order_id=?
-03:44:01.116 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-detail]
-03:44:01.116 [tx2        ] BIND      binding parameter (2:BIGINT) <- [1]
-03:44:01.117 [tx2        ] SQL       insert into lab_classic.classic_order_detail (detail_note,order_id) values (?,?) on conflict (order_id) do nothing
-03:44:01.117 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-detail]
-03:44:01.117 [tx2        ] BIND      binding parameter (2:BIGINT) <- [1]
-03:44:01.118 [tx2        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.SecondaryTableOrder#UPDATE]
-03:44:01.118 [tx2        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.SecondaryTableOrder#UPDATE]
-03:44:01.118 [tx2        ] NOTE      COMMIT 완료
-03:44:01.119 [Test worker] SQL       select sto1_0.id,sto1_0.field_a,sto1_1.detail_note from lab_classic.classic_order_primary sto1_0 left join lab_classic.classic_order_detail sto1_1 on sto1_0.id=sto1_1.order_id where sto1_0.id=?
-03:44:01.119 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
-03:44:01.121 [Test worker] SQL       select count(*) from lab_classic.classic_order_detail where order_id = ?
-03:44:01.121 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
-03:44:01.122 [Test worker] NOTE      최종 DB 값: fieldA=init-A, detailNote=tx2-detail, 보조 행 수=1
-03:44:01.122 [Test worker] NOTE      tx2 SQL: [select sto1_0.id,sto1_0.field_a,sto1_1.detail_note from lab_classic.classic_order_primary sto1_0 left join lab_classic.classic_order_detail sto1_1 on sto1_0.id=sto1_1.order_id where sto1_0.id=?, update lab_classic.classic_order_detail set detail_note=? where order_id=?, insert into lab_classic.classic_order_detail (detail_note,order_id) values (?,?) on conflict (order_id) do nothing]
+08:03:44.340 [Test worker] SQL       delete from lab_classic.classic_order_detail
+08:03:44.342 [Test worker] SQL       delete from lab_classic.classic_order_primary
+08:03:44.368 [Test worker] SQL       insert into lab_classic.classic_order_primary (field_a) values (?)
+08:03:44.368 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:44.372 [Test worker] SQL       insert into lab_classic.classic_order_detail (detail_note,order_id) values (?,?)
+08:03:44.372 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-detail]
+08:03:44.372 [Test worker] BIND      binding parameter (2:BIGINT) <- [1]
+08:03:44.410 [Test worker] SQL       select count(*) from lab_classic.classic_order_detail where order_id = ?
+08:03:44.410 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:44.426 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=725)
+08:03:44.427 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=849)
+08:03:44.428 [tx2        ] SQL       select sto1_0.id,sto1_0.field_a,sto1_1.detail_note from lab_classic.classic_order_primary sto1_0 left join lab_classic.classic_order_detail sto1_1 on sto1_0.id=sto1_1.order_id where sto1_0.id=?
+08:03:44.429 [tx2        ] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:44.432 [tx1        ] SQL       delete from lab_classic.classic_order_detail where order_id = ?
+08:03:44.432 [tx1        ] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:44.434 [tx1        ] NOTE      COMMIT 시작
+08:03:44.435 [tx1        ] NOTE      COMMIT 완료
+08:03:44.435 [Test worker] NOTE      tx1 네이티브 보조 행 삭제 건수: 1
+08:03:44.437 [tx2        ] NOTE      COMMIT 시작
+08:03:44.438 [tx2        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.SecondaryTableOrder#UPDATE]
+08:03:44.448 [tx2        ] SQL       update lab_classic.classic_order_detail set detail_note=? where order_id=?
+08:03:44.449 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-detail]
+08:03:44.449 [tx2        ] BIND      binding parameter (2:BIGINT) <- [1]
+08:03:44.450 [tx2        ] SQL       insert into lab_classic.classic_order_detail (detail_note,order_id) values (?,?) on conflict (order_id) do nothing
+08:03:44.450 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-detail]
+08:03:44.450 [tx2        ] BIND      binding parameter (2:BIGINT) <- [1]
+08:03:44.451 [tx2        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.SecondaryTableOrder#UPDATE]
+08:03:44.451 [tx2        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.SecondaryTableOrder#UPDATE]
+08:03:44.452 [tx2        ] NOTE      COMMIT 완료
+08:03:44.454 [Test worker] SQL       select sto1_0.id,sto1_0.field_a,sto1_1.detail_note from lab_classic.classic_order_primary sto1_0 left join lab_classic.classic_order_detail sto1_1 on sto1_0.id=sto1_1.order_id where sto1_0.id=?
+08:03:44.454 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:44.457 [Test worker] SQL       select count(*) from lab_classic.classic_order_detail where order_id = ?
+08:03:44.457 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:44.459 [Test worker] NOTE      최종 DB 값: fieldA=init-A, detailNote=tx2-detail, 보조 행 수=1
+08:03:44.459 [Test worker] NOTE      tx2 SQL: [select sto1_0.id,sto1_0.field_a,sto1_1.detail_note from lab_classic.classic_order_primary sto1_0 left join lab_classic.classic_order_detail sto1_1 on sto1_0.id=sto1_1.order_id where sto1_0.id=?, update lab_classic.classic_order_detail set detail_note=? where order_id=?, insert into lab_classic.classic_order_detail (detail_note,order_id) values (?,?) on conflict (order_id) do nothing]

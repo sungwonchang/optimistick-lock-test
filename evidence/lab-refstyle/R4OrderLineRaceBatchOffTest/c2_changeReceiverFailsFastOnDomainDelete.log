@@ -6,67 +6,67 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:45:04.958 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
-03:45:04.959 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
-03:45:04.960 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
-03:45:04.961 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
-03:45:04.961 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
-03:45:04.962 [Test worker] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
-03:45:04.962 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.962499566Z]
-03:45:04.962 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
-03:45:04.962 [Test worker] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
-03:45:04.962 [Test worker] BIND      binding parameter (4:VARCHAR) <- [M-0001]
-03:45:04.962 [Test worker] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
-03:45:04.962 [Test worker] BIND      binding parameter (6:VARCHAR) <- [seed-receiver]
-03:45:04.962 [Test worker] BIND      binding parameter (7:VARCHAR) <- [PAID]
-03:45:04.962 [Test worker] BIND      binding parameter (8:NUMERIC) <- [2500]
-03:45:04.962 [Test worker] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.962499566Z]
-03:45:04.962 [Test worker] BIND      binding parameter (10:VARCHAR) <- [Test worker]
-03:45:04.962 [Test worker] BIND      binding parameter (11:VARCHAR) <- [R4C-0002]
-03:45:04.964 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
-03:45:04.964 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
-03:45:04.964 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4C-0002]
-03:45:04.964 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
-03:45:04.964 [Test worker] BIND      binding parameter (1:BIGINT) <- [2]
-03:45:04.964 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4C-0002]
-03:45:04.965 [Test worker] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
-03:45:04.965 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.964549793Z]
-03:45:04.965 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
-03:45:04.965 [Test worker] BIND      binding parameter (3:VARCHAR) <- [item 1]
-03:45:04.965 [Test worker] BIND      binding parameter (4:VARCHAR) <- [ITEM-1]
-03:45:04.965 [Test worker] BIND      binding parameter (5:INTEGER) <- [1]
-03:45:04.965 [Test worker] BIND      binding parameter (6:NUMERIC) <- [1000]
-03:45:04.965 [Test worker] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.964549793Z]
-03:45:04.965 [Test worker] BIND      binding parameter (8:VARCHAR) <- [Test worker]
-03:45:04.965 [Test worker] BIND      binding parameter (9:BIGINT) <- [1]
-03:45:04.965 [Test worker] BIND      binding parameter (10:VARCHAR) <- [R4C-0002]
-03:45:04.966 [Test worker] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
-03:45:04.966 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.965299046Z]
-03:45:04.966 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
-03:45:04.966 [Test worker] BIND      binding parameter (3:VARCHAR) <- [item 2]
-03:45:04.966 [Test worker] BIND      binding parameter (4:VARCHAR) <- [ITEM-2]
-03:45:04.966 [Test worker] BIND      binding parameter (5:INTEGER) <- [1]
-03:45:04.966 [Test worker] BIND      binding parameter (6:NUMERIC) <- [1000]
-03:45:04.966 [Test worker] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.965299046Z]
-03:45:04.966 [Test worker] BIND      binding parameter (8:VARCHAR) <- [Test worker]
-03:45:04.966 [Test worker] BIND      binding parameter (9:BIGINT) <- [2]
-03:45:04.966 [Test worker] BIND      binding parameter (10:VARCHAR) <- [R4C-0002]
-03:45:04.968 [consumer   ] NOTE      BEGIN (isolation=DEFAULT, backend pid=541)
-03:45:04.968 [consumer   ] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where sole1_0.order_no=?
-03:45:04.968 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
-03:45:04.969 [consumer   ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
-03:45:04.969 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
-03:45:04.970 [consumer   ] SQL       delete from lab_ref.sample_order_line where line_no=? and order_no=?
-03:45:04.970 [consumer   ] BIND      binding parameter (1:BIGINT) <- [1]
-03:45:04.970 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [R4C-0002]
-03:45:04.971 [consumer   ] SQL       delete from lab_ref.sample_order_line where line_no=? and order_no=?
-03:45:04.971 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
-03:45:04.971 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [R4C-0002]
-03:45:04.971 [consumer   ] SQL       delete from lab_ref.sample_order where order_no=?
-03:45:04.971 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
-03:45:04.973 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=? for no key update of soe1_0 nowait
-03:45:04.973 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
-03:45:04.975 [Test worker] EXCEPTION batch changeReceiver (consumer 의 DELETE 가 커밋 전)
+08:07:00.941 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+08:07:00.942 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+08:07:00.943 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+08:07:00.944 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+08:07:00.944 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
+08:07:00.945 [Test worker] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
+08:07:00.945 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T08:07:00.945325191Z]
+08:07:00.945 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
+08:07:00.945 [Test worker] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
+08:07:00.945 [Test worker] BIND      binding parameter (4:VARCHAR) <- [M-0001]
+08:07:00.945 [Test worker] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+08:07:00.945 [Test worker] BIND      binding parameter (6:VARCHAR) <- [seed-receiver]
+08:07:00.945 [Test worker] BIND      binding parameter (7:VARCHAR) <- [PAID]
+08:07:00.945 [Test worker] BIND      binding parameter (8:NUMERIC) <- [2500]
+08:07:00.945 [Test worker] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T08:07:00.945325191Z]
+08:07:00.945 [Test worker] BIND      binding parameter (10:VARCHAR) <- [Test worker]
+08:07:00.945 [Test worker] BIND      binding parameter (11:VARCHAR) <- [R4C-0002]
+08:07:00.946 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
+08:07:00.946 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+08:07:00.946 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4C-0002]
+08:07:00.947 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
+08:07:00.947 [Test worker] BIND      binding parameter (1:BIGINT) <- [2]
+08:07:00.947 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4C-0002]
+08:07:00.948 [Test worker] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
+08:07:00.948 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T08:07:00.947087189Z]
+08:07:00.948 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
+08:07:00.948 [Test worker] BIND      binding parameter (3:VARCHAR) <- [item 1]
+08:07:00.948 [Test worker] BIND      binding parameter (4:VARCHAR) <- [ITEM-1]
+08:07:00.948 [Test worker] BIND      binding parameter (5:INTEGER) <- [1]
+08:07:00.948 [Test worker] BIND      binding parameter (6:NUMERIC) <- [1000]
+08:07:00.948 [Test worker] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T08:07:00.947087189Z]
+08:07:00.948 [Test worker] BIND      binding parameter (8:VARCHAR) <- [Test worker]
+08:07:00.948 [Test worker] BIND      binding parameter (9:BIGINT) <- [1]
+08:07:00.948 [Test worker] BIND      binding parameter (10:VARCHAR) <- [R4C-0002]
+08:07:00.949 [Test worker] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
+08:07:00.949 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T08:07:00.947999893Z]
+08:07:00.950 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
+08:07:00.950 [Test worker] BIND      binding parameter (3:VARCHAR) <- [item 2]
+08:07:00.950 [Test worker] BIND      binding parameter (4:VARCHAR) <- [ITEM-2]
+08:07:00.950 [Test worker] BIND      binding parameter (5:INTEGER) <- [1]
+08:07:00.950 [Test worker] BIND      binding parameter (6:NUMERIC) <- [1000]
+08:07:00.950 [Test worker] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T08:07:00.947999893Z]
+08:07:00.950 [Test worker] BIND      binding parameter (8:VARCHAR) <- [Test worker]
+08:07:00.950 [Test worker] BIND      binding parameter (9:BIGINT) <- [2]
+08:07:00.950 [Test worker] BIND      binding parameter (10:VARCHAR) <- [R4C-0002]
+08:07:00.957 [consumer   ] NOTE      BEGIN (isolation=DEFAULT, backend pid=1738)
+08:07:00.959 [consumer   ] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where sole1_0.order_no=?
+08:07:00.959 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
+08:07:00.964 [consumer   ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+08:07:00.964 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
+08:07:00.966 [consumer   ] SQL       delete from lab_ref.sample_order_line where line_no=? and order_no=?
+08:07:00.966 [consumer   ] BIND      binding parameter (1:BIGINT) <- [1]
+08:07:00.966 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [R4C-0002]
+08:07:00.967 [consumer   ] SQL       delete from lab_ref.sample_order_line where line_no=? and order_no=?
+08:07:00.967 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
+08:07:00.967 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [R4C-0002]
+08:07:00.968 [consumer   ] SQL       delete from lab_ref.sample_order where order_no=?
+08:07:00.968 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
+08:07:00.971 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=? for no key update of soe1_0 nowait
+08:07:00.971 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
+08:07:00.973 [Test worker] EXCEPTION batch changeReceiver (consumer 의 DELETE 가 커밋 전)
                                      org.springframework.dao.CannotAcquireLockException: JDBC exception executing SQL [ERROR: could not obtain lock on row in relation "sample_order"] [select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=? for no key update of soe1_0 nowait]; SQL [select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=? for no key update of soe1_0 nowait]
                                        caused by org.hibernate.exception.LockTimeoutException: JDBC exception executing SQL [ERROR: could not obtain lock on row in relation "sample_order"] [select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=? for no key update of soe1_0 nowait]
                                          caused by org.postgresql.util.PSQLException: ERROR: could not obtain lock on row in relation "sample_order" [SQLState=55P03]
@@ -84,7 +84,7 @@ ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.o
                                      	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:166)
                                      	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
                                      	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:219)
-                                     	at jdk.proxy3/jdk.proxy3.$Proxy152.getForUpdate(Unknown Source)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy151.getForUpdate(Unknown Source)
                                      	at lab.optlock.support.jpa.SelectExtensions.getForUpdate(SelectExtensions.java:30)
                                      	at java.base/java.lang.invoke.MethodHandle.invokeWithArguments(MethodHandle.java:735)
                                      	at org.springframework.data.projection.DefaultMethodInvokingMethodInterceptor.invoke(DefaultMethodInvokingMethodInterceptor.java:75)
@@ -98,8 +98,8 @@ ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.o
                                      	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:166)
                                      	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
                                      	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:219)
-                                     	at jdk.proxy3/jdk.proxy3.$Proxy152.getForUpdate(Unknown Source)
-                                     	at lab.optlock.refstyle.order.sampleorder.service.SampleOrderService.getForUpdate(SampleOrderService.java:40)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy151.getForUpdate(Unknown Source)
+                                     	at lab.optlock.refstyle.order.sampleorder.service.SampleOrderService.getForUpdate(SampleOrderService.java:41)
                                      	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
                                      	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
                                      	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
@@ -205,11 +205,11 @@ ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.o
                                      	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeQuery(HikariProxyPreparedStatement.java)
                                      	at org.hibernate.sql.results.jdbc.internal.DeferredResultSetAccess.executeQuery(DeferredResultSetAccess.java:269)
                                      	... 107 more
-03:45:04.975 [consumer   ] NOTE      COMMIT 시작
-03:45:04.976 [consumer   ] NOTE      COMMIT 완료
-03:45:04.976 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=? for no key update of soe1_0 nowait
-03:45:04.976 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
-03:45:04.978 [Test worker] EXCEPTION batch changeReceiver 재호출 (consumer 커밋 뒤)
+08:07:00.974 [consumer   ] NOTE      COMMIT 시작
+08:07:00.974 [consumer   ] NOTE      COMMIT 완료
+08:07:00.975 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=? for no key update of soe1_0 nowait
+08:07:00.975 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
+08:07:00.976 [Test worker] EXCEPTION batch changeReceiver 재호출 (consumer 커밋 뒤)
                                      org.springframework.orm.ObjectRetrievalFailureException: Object of class [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity] with identifier [R4C-0002]: not found
                                      ---- stack trace ----
                                      org.springframework.orm.ObjectRetrievalFailureException: Object of class [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity] with identifier [R4C-0002]: not found
@@ -238,7 +238,7 @@ ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.o
                                      	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:166)
                                      	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
                                      	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:219)
-                                     	at jdk.proxy3/jdk.proxy3.$Proxy152.getForUpdate(Unknown Source)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy151.getForUpdate(Unknown Source)
                                      	at lab.optlock.support.jpa.SelectExtensions.getForUpdate(SelectExtensions.java:30)
                                      	at java.base/java.lang.invoke.MethodHandle.invokeWithArguments(MethodHandle.java:735)
                                      	at org.springframework.data.projection.DefaultMethodInvokingMethodInterceptor.invoke(DefaultMethodInvokingMethodInterceptor.java:75)
@@ -252,8 +252,8 @@ ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.o
                                      	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:166)
                                      	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
                                      	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:219)
-                                     	at jdk.proxy3/jdk.proxy3.$Proxy152.getForUpdate(Unknown Source)
-                                     	at lab.optlock.refstyle.order.sampleorder.service.SampleOrderService.getForUpdate(SampleOrderService.java:40)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy151.getForUpdate(Unknown Source)
+                                     	at lab.optlock.refstyle.order.sampleorder.service.SampleOrderService.getForUpdate(SampleOrderService.java:41)
                                      	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
                                      	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
                                      	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
@@ -282,5 +282,5 @@ ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.o
                                      	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
                                      	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
                                      	at java.base/java.lang.Thread.run(Thread.java:1474)
-03:45:04.979 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
-03:45:04.979 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]
+08:07:00.978 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+08:07:00.978 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R4C-0002]

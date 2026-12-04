@@ -6,17 +6,17 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:44:00.766 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
-03:44:00.767 [Test worker] SQL       delete from lab_classic.classic_order co1_0
-03:44:00.768 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
-03:44:00.768 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:44:00.768 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:44:00.770 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
-03:44:00.771 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:44:00.771 [tx1        ] BIND      binding parameter (1:BIGINT) <- [18]
-03:44:00.772 [tx1        ] NOTE      COMMIT 시작
-03:44:00.773 [tx1        ] NOTE      COMMIT 완료
-03:44:00.774 [Test worker] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:44:00.774 [Test worker] BIND      binding parameter (1:BIGINT) <- [18]
-03:44:00.775 [Test worker] NOTE      최종 DB 값: fieldA=init-A, fieldB=init-B
-03:44:00.775 [Test worker] NOTE      tx1 SQL 목록: [select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?]
+08:03:43.806 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+08:03:43.807 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+08:03:43.808 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+08:03:43.808 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:43.808 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:43.811 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=725)
+08:03:43.813 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:43.813 [tx1        ] BIND      binding parameter (1:BIGINT) <- [18]
+08:03:43.816 [tx1        ] NOTE      COMMIT 시작
+08:03:43.818 [tx1        ] NOTE      COMMIT 완료
+08:03:43.820 [Test worker] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:43.820 [Test worker] BIND      binding parameter (1:BIGINT) <- [18]
+08:03:43.823 [Test worker] NOTE      최종 DB 값: fieldA=init-A, fieldB=init-B
+08:03:43.823 [Test worker] NOTE      tx1 SQL 목록: [select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?]

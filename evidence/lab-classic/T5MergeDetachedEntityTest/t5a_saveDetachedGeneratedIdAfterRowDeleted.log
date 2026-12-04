@@ -6,39 +6,39 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:44:00.510 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
-03:44:00.510 [Test worker] SQL       delete from lab_classic.classic_order co1_0
-03:44:00.511 [Test worker] SQL       delete from lab_classic.classic_order_assigned_id aio1_0
-03:44:00.514 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
-03:44:00.514 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:44:00.514 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:44:00.515 [Test worker] SQL       select aio1_0.id,aio1_0.field_a,aio1_0.field_b from lab_classic.classic_order_assigned_id aio1_0 where aio1_0.id=?
-03:44:00.515 [Test worker] BIND      binding parameter (1:BIGINT) <- [100]
-03:44:00.516 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
-03:44:00.516 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
-03:44:00.516 [Test worker] SQL       insert into lab_classic.classic_order_assigned_id (field_a,field_b,id) values (?,?,?)
-03:44:00.516 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:44:00.516 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:44:00.516 [Test worker] BIND      binding parameter (3:BIGINT) <- [100]
-03:44:00.516 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
-03:44:00.517 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
-03:44:00.518 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
-03:44:00.518 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:44:00.518 [tx1        ] BIND      binding parameter (1:BIGINT) <- [15]
-03:44:00.519 [tx1        ] SQL       select l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order_line l1_0 where l1_0.order_id=?
-03:44:00.519 [tx1        ] BIND      binding parameter (1:BIGINT) <- [15]
-03:44:00.520 [tx1        ] NOTE      COMMIT 시작
-03:44:00.520 [tx1        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
-03:44:00.520 [tx1        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
-03:44:00.520 [tx1        ] SQL       delete from lab_classic.classic_order where id=?
-03:44:00.520 [tx1        ] BIND      binding parameter (1:BIGINT) <- [15]
-03:44:00.520 [tx1        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
-03:44:00.521 [tx1        ] NOTE      COMMIT 완료
-03:44:00.522 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b,l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order co1_0 left join lab_classic.classic_order_line l1_0 on co1_0.id=l1_0.order_id where co1_0.id=?
-03:44:00.522 [tx2        ] BIND      binding parameter (1:BIGINT) <- [15]
-03:44:00.523 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:44:00.523 [tx2        ] BIND      binding parameter (1:BIGINT) <- [15]
-03:44:00.523 [Test worker] EXCEPTION tx2 save(삭제된 생성형 @Id detached)
+08:03:43.381 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+08:03:43.382 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+08:03:43.383 [Test worker] SQL       delete from lab_classic.classic_order_assigned_id aio1_0
+08:03:43.384 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+08:03:43.384 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:43.384 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:43.385 [Test worker] SQL       select aio1_0.id,aio1_0.field_a,aio1_0.field_b from lab_classic.classic_order_assigned_id aio1_0 where aio1_0.id=?
+08:03:43.385 [Test worker] BIND      binding parameter (1:BIGINT) <- [100]
+08:03:43.386 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
+08:03:43.386 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
+08:03:43.386 [Test worker] SQL       insert into lab_classic.classic_order_assigned_id (field_a,field_b,id) values (?,?,?)
+08:03:43.386 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:43.386 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:43.386 [Test worker] BIND      binding parameter (3:BIGINT) <- [100]
+08:03:43.386 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
+08:03:43.389 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=725)
+08:03:43.389 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=849)
+08:03:43.390 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:43.390 [tx1        ] BIND      binding parameter (1:BIGINT) <- [15]
+08:03:43.391 [tx1        ] SQL       select l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order_line l1_0 where l1_0.order_id=?
+08:03:43.392 [tx1        ] BIND      binding parameter (1:BIGINT) <- [15]
+08:03:43.392 [tx1        ] NOTE      COMMIT 시작
+08:03:43.392 [tx1        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+08:03:43.392 [tx1        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+08:03:43.392 [tx1        ] SQL       delete from lab_classic.classic_order where id=?
+08:03:43.392 [tx1        ] BIND      binding parameter (1:BIGINT) <- [15]
+08:03:43.392 [tx1        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+08:03:43.394 [tx1        ] NOTE      COMMIT 완료
+08:03:43.395 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b,l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order co1_0 left join lab_classic.classic_order_line l1_0 on co1_0.id=l1_0.order_id where co1_0.id=?
+08:03:43.395 [tx2        ] BIND      binding parameter (1:BIGINT) <- [15]
+08:03:43.397 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:43.397 [tx2        ] BIND      binding parameter (1:BIGINT) <- [15]
+08:03:43.399 [Test worker] EXCEPTION tx2 save(삭제된 생성형 @Id detached)
                                      org.springframework.orm.ObjectOptimisticLockingFailureException: Row was already updated or deleted by another transaction for entity [lab.optlock.classic.entity.ClassicOrder with id '15']
                                        caused by org.hibernate.StaleObjectStateException: Row was already updated or deleted by another transaction for entity [lab.optlock.classic.entity.ClassicOrder with id '15']
                                      ---- stack trace ----

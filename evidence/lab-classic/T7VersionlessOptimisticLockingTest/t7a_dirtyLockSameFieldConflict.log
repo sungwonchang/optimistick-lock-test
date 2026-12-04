@@ -6,32 +6,32 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:44:00.905 [Test worker] SQL       delete from lab_classic.classic_order_dirty_lock dlo1_0
-03:44:00.906 [Test worker] SQL       delete from lab_classic.classic_order_all_lock alo1_0
-03:44:00.907 [Test worker] SQL       insert into lab_classic.classic_order_dirty_lock (field_a,field_b) values (?,?)
-03:44:00.907 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:44:00.907 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:44:00.908 [Test worker] SQL       insert into lab_classic.classic_order_all_lock (field_a,field_b) values (?,?)
-03:44:00.908 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:44:00.908 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:44:00.910 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
-03:44:00.910 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
-03:44:00.911 [tx1        ] SQL       select dlo1_0.id,dlo1_0.field_a,dlo1_0.field_b from lab_classic.classic_order_dirty_lock dlo1_0 where dlo1_0.id=?
-03:44:00.911 [tx1        ] BIND      binding parameter (1:BIGINT) <- [1]
-03:44:00.913 [tx2        ] SQL       select dlo1_0.id,dlo1_0.field_a,dlo1_0.field_b from lab_classic.classic_order_dirty_lock dlo1_0 where dlo1_0.id=?
-03:44:00.913 [tx2        ] BIND      binding parameter (1:BIGINT) <- [1]
-03:44:00.914 [tx1        ] NOTE      COMMIT 시작
-03:44:00.915 [tx1        ] SQL       update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?
-03:44:00.915 [tx1        ] BIND      binding parameter (1:VARCHAR) <- [tx1-A]
-03:44:00.915 [tx1        ] BIND      binding parameter (2:BIGINT) <- [1]
-03:44:00.915 [tx1        ] BIND      binding parameter (3:VARCHAR) <- [init-A]
-03:44:00.916 [tx1        ] NOTE      COMMIT 완료
-03:44:00.917 [tx2        ] NOTE      COMMIT 시작
-03:44:00.917 [tx2        ] SQL       update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?
-03:44:00.917 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-A]
-03:44:00.917 [tx2        ] BIND      binding parameter (2:BIGINT) <- [1]
-03:44:00.917 [tx2        ] BIND      binding parameter (3:VARCHAR) <- [init-A]
-03:44:00.919 [Test worker] EXCEPTION tx2 커밋 (DIRTY 같은 필드 충돌)
+08:03:44.032 [Test worker] SQL       delete from lab_classic.classic_order_dirty_lock dlo1_0
+08:03:44.035 [Test worker] SQL       delete from lab_classic.classic_order_all_lock alo1_0
+08:03:44.037 [Test worker] SQL       insert into lab_classic.classic_order_dirty_lock (field_a,field_b) values (?,?)
+08:03:44.037 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:44.037 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:44.040 [Test worker] SQL       insert into lab_classic.classic_order_all_lock (field_a,field_b) values (?,?)
+08:03:44.040 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:44.040 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:44.043 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=725)
+08:03:44.045 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=849)
+08:03:44.047 [tx1        ] SQL       select dlo1_0.id,dlo1_0.field_a,dlo1_0.field_b from lab_classic.classic_order_dirty_lock dlo1_0 where dlo1_0.id=?
+08:03:44.047 [tx1        ] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:44.050 [tx2        ] SQL       select dlo1_0.id,dlo1_0.field_a,dlo1_0.field_b from lab_classic.classic_order_dirty_lock dlo1_0 where dlo1_0.id=?
+08:03:44.050 [tx2        ] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:44.052 [tx1        ] NOTE      COMMIT 시작
+08:03:44.053 [tx1        ] SQL       update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?
+08:03:44.053 [tx1        ] BIND      binding parameter (1:VARCHAR) <- [tx1-A]
+08:03:44.053 [tx1        ] BIND      binding parameter (2:BIGINT) <- [1]
+08:03:44.053 [tx1        ] BIND      binding parameter (3:VARCHAR) <- [init-A]
+08:03:44.056 [tx1        ] NOTE      COMMIT 완료
+08:03:44.057 [tx2        ] NOTE      COMMIT 시작
+08:03:44.057 [tx2        ] SQL       update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?
+08:03:44.057 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-A]
+08:03:44.057 [tx2        ] BIND      binding parameter (2:BIGINT) <- [1]
+08:03:44.057 [tx2        ] BIND      binding parameter (3:VARCHAR) <- [init-A]
+08:03:44.061 [Test worker] EXCEPTION tx2 커밋 (DIRTY 같은 필드 충돌)
                                      org.springframework.orm.ObjectOptimisticLockingFailureException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?] for entity [lab.optlock.classic.entity.DirtyLockOrder with id '1']
                                        caused by org.hibernate.StaleObjectStateException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?] for entity [lab.optlock.classic.entity.DirtyLockOrder with id '1']
                                          caused by org.hibernate.StaleStateException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?]
@@ -83,6 +83,6 @@ ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernat
                                      	at org.hibernate.jdbc.Expectation$RowCount.verifyOutcome(Expectation.java:170)
                                      	at org.hibernate.engine.jdbc.mutation.internal.ModelMutationHelper.identifiedResultsCheck(ModelMutationHelper.java:57)
                                      	... 33 more
-03:44:00.920 [Test worker] SQL       select dlo1_0.id,dlo1_0.field_a,dlo1_0.field_b from lab_classic.classic_order_dirty_lock dlo1_0 where dlo1_0.id=?
-03:44:00.920 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
-03:44:00.921 [Test worker] NOTE      최종 DB 값: fieldA=tx1-A, fieldB=init-B
+08:03:44.064 [Test worker] SQL       select dlo1_0.id,dlo1_0.field_a,dlo1_0.field_b from lab_classic.classic_order_dirty_lock dlo1_0 where dlo1_0.id=?
+08:03:44.064 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:44.066 [Test worker] NOTE      최종 DB 값: fieldA=tx1-A, fieldB=init-B

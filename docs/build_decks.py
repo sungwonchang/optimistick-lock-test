@@ -249,9 +249,9 @@ def title_slide(prs, title, subtitle, note):
     band.fill.solid()
     band.fill.fore_color.rgb = ACCENT
     band.line.fill.background()
-    textbox(slide, 1.0, 2.2, 11.3, 1.6, [{"text": title, "bold": True}], size=34, line_spacing=1.15)
-    textbox(slide, 1.0, 4.0, 11.3, 0.9, [subtitle], size=16, color=TEXT_2)
-    textbox(slide, 1.0, 6.25, 11.3, 0.7, [note], size=11, color=TEXT_2, space_after=0)
+    textbox(slide, 1.0, 2.2, 11.733, 1.6, [{"text": title, "bold": True}], size=34, line_spacing=1.15)
+    textbox(slide, 1.0, 4.0, 11.733, 0.9, [subtitle], size=16, color=TEXT_2)
+    textbox(slide, 1.0, 6.25, 11.733, 0.7, [note], size=10.5, color=TEXT_2, space_after=0)
     return slide
 
 
@@ -264,7 +264,7 @@ def finish(prs, source):
 
 # ---------------------------------------------------------------- 공통 내용
 
-SOURCE = f"출처: evidence/lab-refstyle · evidence/lab-classic 증거 파일 ({DATE} 실행, 95 개 테스트 전부 통과)"
+SOURCE = f"출처: evidence/lab-refstyle · evidence/lab-classic 증거 파일 ({DATE} Docker 전체 실행, refstyle 54 · classic 46 = 100 개 테스트 전부 통과)"
 ENV_LINE = ("Spring Boot 4.2.0 · Spring Framework 7.1.0 · Spring Data JPA 4.2.0 · Hibernate ORM 7.4.15 · "
             "JDK 25 · PostgreSQL 17.6(READ COMMITTED) · pgjdbc 42.7.14 · JDBC 배치 1000")
 
@@ -272,13 +272,25 @@ CHAIN_ZERO = "`ObjectOptimisticLockingFailureException ← StaleObjectStateExcep
 CHAIN_NOWAIT = "`CannotAcquireLockException ← LockTimeoutException ← PSQLException`"
 CHAIN_SERIAL = "`CannotAcquireLockException ← LockAcquisitionException ← PSQLException`"
 
-# R1-d: 실행별로 200 회 중 사라진 쪽 (기록한 5 번 실행, 두 변경이 모두 남은 회차는 매번 0)
+# 최종 Docker 전체 실행(evidence/ 에 남긴 실행)의 수치. 증거를 다시 만들면 여기를 고친다.
+R1D_FINAL = ("최종 Docker 실행", 92, 98)   # R1-d: (라벨, consumer 소실, batch 소실)
+R10B_LOST = 200        # R10-b: @Transactional 만 — 200 회 중 예외 없이 한쪽 변경이 사라진 회차
+R10D_BOTH_KEPT = 200   # R10-d: 잠가 읽기(대기) — 200 회 중 두 변경이 모두 남은 회차
+R10E_REJECTED = 195     # R10-e: REPEATABLE READ — 200 회 중 한쪽이 40001 로 실패한 회차
+
+# 실행마다 달라지는 값의 관측 범위 (호스트 · Docker 실행을 합친 것)
+R1D_BOTH_KEPT = "0~10"       # R1-d: 200 회 중 두 변경이 모두 남은 회차
+R1D_LOST = "190~200"        # R1-d: 200 회 중 한쪽 변경이 사라진 회차
+R9C_BOTH_KEPT = "185~200"    # R9-c: 200 회 중 두 변경이 모두 남은 회차
+
+# R1-d: 실행별로 200 회 중 사라진 쪽 (앞의 5 번은 앞선 실행에서 기록한 값)
 R1D_RUNS = [  # (라벨, consumer 소실, batch 소실)
     ("실행 1 (12:15)", 120, 80),
     ("실행 2 (12:22)", 96, 104),
     ("실행 3 (12:23)", 65, 135),
     ("실행 4 (12:30)", 125, 75),
     ("실행 5 (12:41)", 124, 76),
+    R1D_FINAL,
 ]
 
 
@@ -309,7 +321,7 @@ def build_factcheck():
         ("예외가 안 난다", [
             "행이 그대로 있는 상태에서 양쪽이 같은 행을 고칠 때 — **예외 0 건**",
             "뒤에 커밋한 쪽이 전 컬럼을 덮어써 **한쪽 변경이 조용히 사라진다**(lost update)",
-            "반복 실험: 200 회 중 200 회 소실 (5 번 실행 모두)",
+            f"반복 실험: 200 회 중 {R1D_LOST} 회 소실. 호출 메서드에 @Transactional 이 있어도 같다",
         ]),
         ("다른 예외로 온다", [
             "잠가 읽기(FOR NO KEY UPDATE NOWAIT) 충돌 → `CannotAcquireLockException` (55P03)",
@@ -334,14 +346,15 @@ def build_factcheck():
         ["@OptimisticLocking(DIRTY / ALL) 지정", "같은 컬럼(DIRTY) · 모든 컬럼(ALL) 충돌 시 **낙관적 락 예외**", "T7-a·c"],
         ["삭제가 커밋된 뒤 수정 호출", "조회 실패 `ObjectRetrievalFailureException` (낙관적 락 예외 아님)", "R3-c, R8"],
         ["잠가 읽기(NOWAIT) 끼리 충돌", "즉시 `CannotAcquireLockException` · 55P03", "R2-a, R4-c(2)"],
-        ["REPEATABLE READ 에서 갱신 충돌", "`CannotAcquireLockException` · 40001", "R7, T2-d"],
+        ["REPEATABLE READ 에서 갱신 충돌", "`CannotAcquireLockException` · 40001", "R7, R10-e, T2-d"],
         ["참조 방식에 @DynamicUpdate 만 추가", "예외 없음 · 겹친 수정은 둘 다 남지만, 모델을 받아 둔 뒤 상대가 먼저 커밋하면 덮어씀", "R9-a·b·c"],
+        ["@Transactional 메서드(조회 → 수정)를 동시에 호출", "예외 없음 · 뒤 호출은 UPDATE 에서만 기다렸다 덮어씀 (잠가 읽기·대기를 더하면 둘 다 남음)", "R10-a~e"],
     ]
-    table(slide, LEFT, 1.4, [4.1, 5.6, 2.43], rows, size=12, row_h=0.47)
-    textbox(slide, LEFT, 6.38, CONTENT_W, 0.55,
+    table(slide, LEFT, 1.35, [4.0, 5.85, 2.28], rows, size=11.5, row_h=0.43)
+    textbox(slide, LEFT, 6.33, CONTENT_W, 0.6,
             ["R = lab-refstyle(참조 도메인 모듈 방식), T = lab-classic(일반 JPA 형태). 낙관적 락 예외의 체인은 모두 "
              + CHAIN_ZERO + " (생성형 키 merge 는 마지막 StaleStateException 없음)"],
-            size=10.5, color=TEXT_2)
+            size=11, color=TEXT_2)
 
     # 4. 왜
     slide = blank(prs)
@@ -371,21 +384,21 @@ def build_factcheck():
     # 5. 시사점
     slide = blank(prs)
     header(slide, "그래서: 이 예외를 ‘동시 수정 감지’로 읽으면 안 된다", "시사점")
-    textbox(slide, LEFT, 1.45, 7.3, 4.9, [
+    textbox(slide, LEFT, 1.45, 7.38, 4.9, [
         {"text": "@Version 없는 엔티티의 낙관적 락 예외 = ‘행이 사라졌다’", "bold": True, "size": 16, "space_after": 6},
         {"text": "재시도해도 충돌이 풀리지 않고 조회 실패(`ObjectRetrievalFailureException`)로 바뀔 뿐이다 (R8).",
          "bullet": True, "size": 13, "space_after": 14},
         {"text": "실제 위험은 예외 없는 lost update", "bold": True, "size": 16, "space_after": 6},
-        {"text": "컨슈머 · 배치가 같은 행의 다른 컬럼을 고쳐도 한쪽이 사라진다. 로그에도 예외에도 남지 않는다 (R1, T1).",
+        {"text": "컨슈머 · 배치가 같은 행의 다른 컬럼을 고쳐도 한쪽이 사라진다. 호출 메서드에 @Transactional 이 있어도 같다. 로그에도 예외에도 남지 않는다 (R1, R10-a·b, T1).",
          "bullet": True, "size": 13, "space_after": 14},
         {"text": "실측으로 효과가 확인된 수단", "bold": True, "size": 16, "space_after": 6},
         {"text": "@Version — 겹친 동시 수정을 예외로 바꿈 (T9-a)", "bullet": True, "size": 13},
-        {"text": "도메인 서비스 잠가 읽기(NOWAIT) — 즉시 실패, 재호출 시 변경 보존. 단 층 서비스로 직접 쓰면 우회된다 (R2-a·b)",
+        {"text": "잠가 읽기 — NOWAIT 는 즉시 실패 · 재호출 시 변경 보존(R2-a), 대기는 뒤 호출이 조회에서 기다려 두 변경 보존(R10-c·d). 단 잠그지 않는 쓰기 경로가 있으면 우회된다 (R2-b)",
          "bullet": True, "size": 13},
-        {"text": "@DynamicUpdate — 다른 컬럼 수정을 대부분 보존(R9-c 200/200)하지만, 모델을 받아 둔 뒤 상대가 먼저 커밋하면 옛 값을 다시 씀 (R9-a)",
+        {"text": f"@DynamicUpdate — 다른 컬럼 수정을 대부분 보존(R9-c {R9C_BOTH_KEPT}/200)하지만, 모델을 받아 둔 뒤 상대가 먼저 커밋하면 옛 값을 다시 씀 (R9-a)",
          "bullet": True, "size": 13},
     ])
-    panel(slide, LEFT + 7.6, 1.45, 4.53, 4.9, fill=NOTE_FILL, paras=[
+    panel(slide, LEFT + 7.55, 1.45, 4.58, 4.9, fill=NOTE_FILL, pad=0.16, paras=[
         {"text": "확인 필요 (미실험 · 추론)", "bold": True, "size": 14, "space_after": 8},
         {"text": "참조 방식의 update 는 새 트랜잭션에서 엔티티를 다시 읽은 뒤 모델 값을 덮어쓴다. @DynamicUpdate 가 R9-a 에서 막지 못한 것도 이 때문이다.",
          "size": 12.5, "space_after": 8},
@@ -400,11 +413,11 @@ def build_factcheck():
     rows = [
         ["항목", "내용"],
         ["질문", "“@Version 필드가 없으면 낙관적 락 예외가 나지 않는다”가 맞는가 — 특히 컨슈머와 배치가 같은 행을 거의 동시에 고칠 때"],
-        ["lab-refstyle (R1~R9)", "참조 도메인 모듈 방식: 키 직접 할당 · 연관관계 없음 · MapStruct 매퍼 · 층 서비스 / 도메인 서비스(NOWAIT). R9 대조군(@DynamicUpdate) 포함 테스트 49 개 통과"],
+        ["lab-refstyle (R1~R10)", "참조 도메인 모듈 방식: 키 직접 할당 · 연관관계 없음 · MapStruct 매퍼 · 층 서비스 / 도메인 서비스(NOWAIT). R9 대조군(@DynamicUpdate) · R10 앱 서비스(@Transactional) 포함 테스트 54 개 통과"],
         ["lab-classic (T1~T9)", "일반 JPA 형태: 생성형 @Id · orphanRemoval · @SecondaryTable · @DynamicUpdate · @OptimisticLocking · @Version 대조군. 테스트 46 개 통과"],
         ["방법", "이름 붙은 두 트랜잭션을 각자 스레드에서 돌려 순서를 각본으로 정함 · 잠금 대기는 pg_blocking_pids 로 확인 · 예외 체인 전체 클래스를 단언"],
         ["환경", ENV_LINE + " (배치 끔 · 20 으로도 반복)"],
-        ["증거", "evidence/lab-refstyle/<테스트 클래스>/<메서드>.log · SUMMARY.md, evidence/lab-classic/<테스트 클래스>/<메서드>.log · SUMMARY.md"],
+        ["증거", "evidence/lab-refstyle/<테스트 클래스>/<메서드>.log · SUMMARY.md\nevidence/lab-classic/<테스트 클래스>/<메서드>.log · SUMMARY.md"],
     ]
     table(slide, LEFT, 1.45, [2.6, 9.53], rows, size=12, row_h=0.62, bold_first_col=True)
 
@@ -424,12 +437,12 @@ def r1d_chart(slide, x, y, w, h):
     data.add_series("batch 의 상태 변경 소실", [b for _, _, b in runs])
     frame = slide.shapes.add_chart(XL_CHART_TYPE.BAR_STACKED, Inches(x), Inches(y), Inches(w), Inches(h), data)
     chart = frame.chart
-    chart.font.size = Pt(10)
+    chart.font.size = Pt(10.5)
     chart.font.color.rgb = TEXT_2
     chart.has_legend = True
     chart.legend.position = XL_LEGEND_POSITION.TOP
     chart.legend.include_in_layout = False
-    chart.legend.font.size = Pt(10)
+    chart.legend.font.size = Pt(10.5)
     chart.legend.font.color.rgb = TEXT
     plot = chart.plots[0]
     plot.gap_width = 60
@@ -454,10 +467,10 @@ def r1d_chart(slide, x, y, w, h):
     value_axis.has_major_gridlines = True
     value_axis.major_gridlines.format.line.color.rgb = RGBColor(0xE6, 0xE6, 0xE6)
     value_axis.format.line.fill.background()
-    value_axis.tick_labels.font.size = Pt(10)
+    value_axis.tick_labels.font.size = Pt(10.5)
     category_axis = chart.category_axis
     category_axis.format.line.color.rgb = RGBColor(0xBF, 0xBF, 0xBF)
-    category_axis.tick_labels.font.size = Pt(10)
+    category_axis.tick_labels.font.size = Pt(10.5)
     category_axis.tick_labels.font.color.rgb = TEXT
     return frame
 
@@ -467,7 +480,7 @@ def build_results():
 
     title_slide(prs,
                 "@Version 없는 엔티티의 동시 수정 실측\n전체 실험 결과",
-                f"lab-refstyle (R1~R9) · lab-classic (T1~T9)  |  {DATE}",
+                f"lab-refstyle (R1~R10) · lab-classic (T1~T9)  |  {DATE}",
                 ENV_LINE)
 
     # 2. 요약
@@ -476,21 +489,23 @@ def build_results():
     chip(slide, LEFT, 1.45, 5.0, 0.52, "✕  “@Version 없으면 예외 안 남” — 사실 아님", size=15)
     textbox(slide, LEFT, 2.2, 6.6, 4.6, [
         {"text": "낙관적 락 예외는 @Version 없이도 난다. 조건은 UPDATE · DELETE 처리 건수 0 (행이 그사이 지워짐)과 지워진 생성형 키 id 의 merge 다.",
-         "bullet": True, "size": 14, "space_after": 12},
+         "bullet": True, "size": 13, "space_after": 9},
         {"text": "행이 남아 있는 동시 수정은 예외 없이 나중 커밋이 전 컬럼을 덮어쓴다. 컨슈머 · 배치처럼 다른 컬럼을 고쳐도 한쪽이 사라진다.",
-         "bullet": True, "size": 14, "space_after": 12},
+         "bullet": True, "size": 13, "space_after": 9},
         {"text": "도메인 서비스의 잠가 읽기(NOWAIT)는 즉시 `CannotAcquireLockException`(55P03) 으로 막아 주지만, 층 서비스로 직접 쓰면 우회된다.",
-         "bullet": True, "size": 14, "space_after": 12},
+         "bullet": True, "size": 13, "space_after": 9},
         {"text": "@Version 충돌과 ‘행 삭제’는 예외 클래스 · 메시지 틀이 같아 클래스로는 구분할 수 없다 (T9-b).",
-         "bullet": True, "size": 14, "space_after": 12},
+         "bullet": True, "size": 13, "space_after": 9},
         {"text": "@DynamicUpdate 를 더하면(R9) 동시 출발 반복에서는 두 변경이 남지만, 모델을 받아 둔 뒤 상대가 먼저 커밋하면 여전히 덮어쓴다.",
-         "bullet": True, "size": 14, "space_after": 12},
+         "bullet": True, "size": 13, "space_after": 9},
+        {"text": "호출 메서드의 @Transactional 은 호출을 줄 세우지 않는다(R10). 뒤 호출은 UPDATE 에서만 기다렸다 덮어쓴다. 조회에서 기다리게 하려면 잠가 읽기(대기)가 필요하다.",
+         "bullet": True, "size": 13, "space_after": 9},
     ])
     tx, tw, th = 7.55, 2.45, 1.95
-    stat_tile(slide, tx, 1.45, tw, th, "95 / 95", "테스트 통과\n(refstyle 49 · classic 46)")
-    stat_tile(slide, tx + tw + 0.18, 1.45, tw, th, "200 / 200", "R1-d 반복 동시 수정에서 한쪽 변경이 사라진 회차 (기록한 5 번 실행 모두)")
+    stat_tile(slide, tx, 1.45, tw, th, "100 / 100", "테스트 통과\n(refstyle 54 · classic 46)")
+    stat_tile(slide, tx + tw + 0.18, 1.45, tw, th, f"{R1D_LOST}", "R1-d: 200 회 반복 동시 수정에서 한쪽 변경이 사라진 회차 (실행마다 다름)")
     stat_tile(slide, tx, 1.45 + th + 0.18, tw, th, "0 건", "행이 남아 있는 동시 수정에서 난 예외")
-    stat_tile(slide, tx + tw + 0.18, 1.45 + th + 0.18, tw, th, "5~22 ms", "NOWAIT 잠금 실패까지 걸린 시간 (R2-a, 기다리지 않음)")
+    stat_tile(slide, tx + tw + 0.18, 1.45 + th + 0.18, tw, th, "5~36 ms", "NOWAIT 잠금 실패까지 걸린 시간 (R2-a, 기다리지 않음)")
 
     # 3. 질문과 설계
     slide = blank(prs)
@@ -501,17 +516,17 @@ def build_results():
     ])
     half = (CONTENT_W - 0.25) / 2
     panel(slide, LEFT, 2.25, half, 2.55, paras=[
-        {"text": "lab-refstyle — R1~R9 (47 시나리오)", "bold": True, "size": 15, "space_after": 6},
-        {"text": "참조 도메인 모듈 방식을 그대로 옮김: 키를 호출자가 채움(문자열 · 복합키), 테이블 간 연관관계 없음, @Version 없음",
-         "bullet": True, "size": 12.5},
-        {"text": "층 서비스 `update` = 조회 → 매퍼가 수정 가능 컬럼 **전부** 덮어쓰기 → 변경 감지 UPDATE", "bullet": True, "size": 12.5},
-        {"text": "도메인 서비스 = `getForUpdate`(FOR NO KEY UPDATE NOWAIT) → 상태 확인 → 사본 → 층 서비스 update", "bullet": True, "size": 12.5},
+        {"text": "lab-refstyle — R1~R10 (52 시나리오)", "bold": True, "size": 15, "space_after": 6},
+        {"text": "키를 호출자가 채움 · 연관관계 없음 · @Version 없음", "bullet": True, "size": 12},
+        {"text": "층 서비스 `update` = 조회 → 수정 가능 컬럼 **전부** 덮어쓰기 → 변경 감지", "bullet": True, "size": 12},
+        {"text": "도메인 서비스 = `getForUpdate`(NOWAIT) → 층 서비스 update", "bullet": True, "size": 12},
+        {"text": "앱 서비스(R10) = @Transactional 메서드에서 조회 → 층 서비스 update", "bullet": True, "size": 12},
     ])
     panel(slide, LEFT + half + 0.25, 2.25, half, 2.55, paras=[
-        {"text": "lab-classic — T1~T9 (별도 작업자 수행)", "bold": True, "size": 15, "space_after": 6},
+        {"text": "lab-classic — T1~T9 (45 시나리오)", "bold": True, "size": 15, "space_after": 6},
         {"text": "일반 JPA 형태: 생성형 @Id, @OneToMany orphanRemoval, @SecondaryTable", "bullet": True, "size": 12.5},
         {"text": "@DynamicUpdate · @OptimisticLocking(DIRTY/ALL), @Version 대조군(T9)", "bullet": True, "size": 12.5},
-        {"text": "이 덱의 classic 결과는 evidence/lab-classic/SUMMARY.md 와 증거 로그 기준 요약", "bullet": True, "size": 12.5},
+        {"text": "삭제된 행 수정(T2)은 JDBC 배치 1000 · 20 · 끔으로 같은 각본을 반복", "bullet": True, "size": 12.5},
     ])
     textbox(slide, LEFT, 4.95, CONTENT_W, 1.95, [
         {"text": "방법", "bold": True, "size": 15, "space_after": 6},
@@ -525,7 +540,7 @@ def build_results():
 
     # 4. 예외 체인 범례
     slide = blank(prs)
-    header(slide, "예외 체인 읽는 법 — 이 실험에서 관측된 다섯 가지 모양", "범례")
+    header(slide, "예외 체인 읽는 법 — 이 실험에서 관측된 여섯 가지 모양", "범례")
     rows = [
         ["이름", "체인 (바깥 ← 안쪽)", "SQLState", "언제"],
         ["0 건 체인", "ObjectOptimisticLockingFailureException\n← StaleObjectStateException ← StaleStateException", "—",
@@ -552,54 +567,63 @@ def build_results():
         ["상황", "결과", "예외", "근거"],
         ["같은 행, 다른 컬럼 동시 수정", "예외 없음 · 한쪽 변경 소실", "—", "R1-a·b·d, T1-a·b"],
         ["같은 행, 같은 컬럼 동시 수정", "예외 없음 · 나중 커밋 값", "—", "R1-c, T1-c"],
+        ["@Transactional 메서드(조회 → 수정) 동시 호출", "예외 없음 · 뒤 호출은 UPDATE 에서만 대기 후 덮어씀", "—", "R10-a·b"],
+        ["〃 + 잠가 읽기(대기)", "예외 없음 · 뒤 호출이 조회에서 대기 · 두 변경 모두 남음", "—", "R10-c·d"],
+        ["〃 @Transactional(REPEATABLE READ)", "조용한 소실 없음 · 겹치면 한쪽 실패", "직렬화 체인", "R10-e"],
+        ["잠가 읽기(NOWAIT) 끼리 충돌", "즉시 실패 · 해제 후 재호출 성공, 변경 보존", "NOWAIT 체인", "R2-a, R4-c(2)"],
+        ["잠금을 건너뛴 층 서비스 쓰기", "대기 후 성공 · 잠근 쪽 변경 소실", "—", "R2-b"],
+        ["REPEATABLE READ 에서 갱신 충돌", "커밋 실패 · 먼저 커밋한 쪽 값 유지", "직렬화 체인", "R7, R10-e, T2-d"],
+    ]
+    map_rows_2 = [
+        ["상황", "결과", "예외", "근거"],
         ["수정 중 다른 쪽이 행 삭제 · 커밋", "커밋에서 실패", "0 건 체인", "R3-a·b, R4-a·c(1)·d(1), R5-c, R6-b, T2, T4-a, T8-c"],
         ["같은 행(자식)을 겹쳐 삭제", "뒤쪽 커밋 실패", "0 건 체인", "R3-d(ii), R4-b, T3-a·c, T4-b·c"],
         ["삭제 커밋 뒤 수정 / 삭제 호출", "수정: 조회 실패 · 삭제: 아무 일 없음", "조회 실패 / —", "R3-c·d(i), R8, T3-b"],
         ["같은 키로 지우고 다시 넣은 뒤 옛 엔티티 수정", "예외 없음 · 새 행을 옛 값으로 덮어씀", "—", "R4-d(2)"],
+        ["잠근 행을 다른 쪽이 도메인 삭제", "DELETE 가 대기 후 성공", "—", "R4-c(3)"],
         ["있는 키로 create (merge)", "예외 없음 · SELECT 후 UPDATE 로 덮어씀", "—", "R5-a"],
         ["같은 새 키로 동시 create", "뒤쪽 INSERT 가 대기 후 실패", "유니크 체인", "R5-b"],
-    ]
-    map_rows_2 = [
-        ["상황", "결과", "예외", "근거"],
         ["지워진 생성형 키 id 로 save", "merge 단계에서 실패 (SQL 전)", "merge 체인", "R6-a, T5-a·b"],
         ["지워진 할당 키로 save", "예외 없음 · 다시 INSERT", "—", "R6-c, T5-c"],
-        ["잠가 읽기(NOWAIT) 끼리 충돌", "즉시 실패 · 해제 후 재호출 성공, 변경 보존", "NOWAIT 체인", "R2-a, R4-c(2)"],
-        ["잠금을 건너뛴 층 서비스 쓰기", "대기 후 성공 · 잠근 쪽 변경 소실", "—", "R2-b"],
-        ["잠근 행을 다른 쪽이 도메인 삭제", "DELETE 가 대기 후 성공", "—", "R4-c(3)"],
-        ["REPEATABLE READ 에서 갱신 충돌", "커밋 실패 · 먼저 커밋한 쪽 값 유지", "직렬화 체인", "R7, T2-d"],
-        ["@OptimisticLocking(DIRTY / ALL)", "DIRTY: 같은 컬럼만 충돌 · ALL: 다른 컬럼도 충돌", "0 건 체인", "T7-a·b·c"],
-        ["@SecondaryTable 보조 행만 삭제됨", "예외 없음 · INSERT 로 복구", "—", "T8-b"],
-        ["참조 방식 + @DynamicUpdate (대조군)", "겹친 수정: 둘 다 남음 · 모델을 받아 둔 뒤 상대 커밋: 덮어씀", "—", "R9-a·b·c"],
     ]
-    for page, rows in enumerate((map_rows, map_rows_2), start=1):
+    map_rows_3 = [
+        ["상황", "결과", "예외", "근거"],
+        ["@Version (대조군)", "겹친 동시 수정을 뒤쪽 커밋 실패로 바꿈", "0 건 체인", "T9-a·b"],
+        ["@OptimisticLocking(DIRTY / ALL)", "DIRTY: 같은 컬럼만 충돌 · ALL: 다른 컬럼도 충돌", "0 건 체인", "T7-a·b·c"],
+        ["참조 방식 + @DynamicUpdate (대조군)", "겹친 수정: 둘 다 남음 · 모델을 받아 둔 뒤 상대 커밋: 덮어씀", "—", "R9-a·b·c"],
+        ["@SecondaryTable 보조 행만 삭제됨", "예외 없음 · INSERT 로 복구", "—", "T8-b"],
+    ]
+    map_pages = (("동시 수정", map_rows), ("삭제 · 생성", map_rows_2), ("대조군 · 기타", map_rows_3))
+    for page, (topic, rows) in enumerate(map_pages, start=1):
         slide = blank(prs)
-        header(slide, f"결과 지도 ({page}/2) — 상황별로 무슨 일이 났나", "결과 지도")
-        table(slide, LEFT, 1.4, [3.6, 3.9, 1.5, 3.13], rows, size=12, row_h=0.54)
+        header(slide, f"결과 지도 ({page}/{len(map_pages)}) — {topic}: 상황별로 무슨 일이 났나", "결과 지도")
+        table(slide, LEFT, 1.4, [3.6, 3.9, 1.5, 3.13], rows, size=12, row_h=0.52)
 
     # 7. R1
     slide = blank(prs)
-    header(slide, "R1 · 층 서비스 update 끼리 — 예외는 0 건, 변경은 매번 사라진다", "lab-refstyle · R1")
+    header(slide, "R1 · 층 서비스 update 끼리 — 예외는 0 건, 변경은 거의 매번 사라진다", "lab-refstyle · R1")
     rows = [
         ["", "각본", "관측 결과"],
         ["R1-a", "각자 get 으로 모델 보관 → consumer update 커밋 → batch update", "예외 없음 · consumer 의 수령인 변경 소실"],
         ["R1-b", "둘 다 바깥 트랜잭션, consumer flush 후 batch 커밋", "batch 대기(확인) 후 성공 · consumer 변경 소실"],
         ["R1-c", "같은 컬럼(수령인)을 겹쳐 수정", "대기 후 성공 · 나중 커밋 값"],
-        ["R1-d", "바깥 트랜잭션 없이 동시 출발 200 회 반복", "예외 0 건 · 매 회 한쪽 변경 소실"],
+        ["R1-d", "바깥 트랜잭션 없이 동시 출발 200 회 반복", f"예외 0 건 · 200 회 중 {R1D_LOST} 회 한쪽 변경 소실"],
     ]
-    table(slide, LEFT, 1.4, [0.7, 3.6, 2.6], rows, size=11.5, row_h=0.62, bold_first_col=True)
+    table(slide, LEFT, 1.4, [0.7, 3.45, 2.75], rows, size=11.5, row_h=0.62, bold_first_col=True)
     textbox(slide, LEFT, 4.75, 6.9, 2.1, [
         {"text": "batch 의 UPDATE (R1-a)", "bold": True, "size": 12.5, "space_after": 4},
-        {"text": "`update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?`",
-         "size": 11, "space_after": 10},
+        {"text": "`update lab_ref.sample_order set`", "size": 11, "space_after": 0},
+        {"text": "`delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,`", "size": 11, "space_after": 0},
+        {"text": "`total_pay_amount=?,updated_at=?,updated_by=? where order_no=?`", "size": 11, "space_after": 10},
         {"text": "원인: update 가 수정 가능 컬럼을 전부 모델 값으로 덮어쓰고, @Version 이 없어 WHERE 가 키뿐이라 감지할 장치가 없다.",
          "size": 12.5},
     ])
-    textbox(slide, 7.85, 1.4, 4.88, 0.6, [
+    textbox(slide, 7.85, 1.4, 4.88, 0.35, [
         {"text": "R1-d · 200 회 중 어느 쪽 변경이 사라졌나 (실행별)", "bold": True, "size": 13, "space_after": 0},
     ])
-    r1d_chart(slide, 7.75, 1.85, 4.98, 4.0)
+    r1d_chart(slide, 7.75, 1.82, 4.98, 4.03)
     textbox(slide, 7.85, 5.95, 4.88, 0.9, [
-        {"text": "두 변경이 모두 남은 회차는 5 번 실행 모두 0 이다. 출발 직후 두 get 이 상대 update 의 커밋 전에 끝나 모델 왕복 창이 넓기 때문이다.",
+        {"text": f"두 변경이 모두 남은 회차는 실행마다 {R1D_BOTH_KEPT} 회뿐이다. 출발 직후 두 get 이 상대 update 의 커밋 전에 끝나 모델 왕복 창이 넓기 때문이다.",
          "size": 11, "color": TEXT_2},
     ])
 
@@ -609,7 +633,7 @@ def build_results():
     rows = [
         ["", "각본", "관측 결과"],
         ["R2-a", "consumer 가 changeReceiver(잠가 읽기) 후 커밋 전에\nbatch 가 markAsShipped",
-         "기다리지 않고 5~22 ms 만에 실패 — NOWAIT 체인 · 55P03\nconsumer 커밋 뒤 재호출은 성공 · consumer 변경 보존(lost update 없음)"],
+         "기다리지 않고 5~36 ms 만에 실패 — NOWAIT 체인 · 55P03\nconsumer 커밋 뒤 재호출은 성공 · consumer 변경 보존(lost update 없음)"],
         ["R2-b", "같은 잠금 상태에서 batch 가 층 서비스\norderService.update",
          "조회는 잠금 없이 통과 · 커밋의 UPDATE 만 대기(확인)\n→ 예외 없이 성공 · consumer 변경 소실"],
     ]
@@ -673,8 +697,8 @@ def build_results():
         ["R5-b2", "같은 각본, batch 를 커밋으로 진행", "유니크 체인 `DataIntegrityViolationException` (DuplicateKeyException 아님) · 23505"],
         ["R5-c", "batch 가 있는 키로 create(UPDATE 예약) 중 consumer 가 삭제 · 커밋", "batch 커밋 0 건 체인 (UPDATE)"],
     ]
-    table(slide, LEFT, 1.4, [0.9, 4.4, 6.83], rows, size=12, row_h=0.85, bold_first_col=True)
-    textbox(slide, LEFT, 5.7, CONTENT_W, 1.1, [
+    table(slide, LEFT, 1.4, [0.9, 4.4, 6.83], rows, size=12, row_h=0.78, bold_first_col=True)
+    textbox(slide, LEFT, 5.6, CONTENT_W, 1.1, [
         {"text": "메시지: `duplicate key value violates unique constraint \"sample_order_pkey\"` · 낙관적 락 예외가 아니다.", "size": 12},
     ])
 
@@ -698,20 +722,46 @@ def build_results():
     rows = [
         ["", "각본", "batch 의 UPDATE", "최종 값"],
         ["R9-a", "R1-a 와 같음: 모델을 받아 둠 → consumer 커밋 → batch update",
-         "`set receiver_name=?,status_code=?,updated_at=?,updated_by=?`", "수령인 = 옛 값 · 상태 = PREPARING\nconsumer 변경 소실"],
+         "`set receiver_name=?,status_code=?,`\n`updated_at=?,updated_by=?`", "수령인 = 옛 값 · 상태 = PREPARING\nconsumer 변경 소실"],
         ["R9-b", "R1-b 와 같음: 두 바깥 트랜잭션이 겹침, batch 는 대기(확인) 후 커밋",
          "`set status_code=?,updated_at=?,updated_by=?`", "수령인 = consumer 값 · 상태 = PREPARING\n두 변경 모두 남음"],
-        ["R9-c", "R1-d 와 같음: 동시 출발 200 회 반복", "회차마다 다름", "예외 0 건 · 두 변경 모두 남음 200/200\n(단독 실행 198/200)"],
+        ["R9-c", "R1-d 와 같음: 동시 출발 200 회 반복", "회차마다 다름", f"예외 0 건 · 두 변경 모두 남음 {R9C_BOTH_KEPT}/200\n(실행마다 다름)"],
     ]
-    table(slide, LEFT, 1.4, [0.75, 4.1, 3.9, 3.38], rows, size=11.5, row_h=0.8, bold_first_col=True)
-    stat_tile(slide, LEFT, 4.85, 3.0, 1.95, "0 / 200", "R1-d — 두 변경이 모두 남은 회차\n(전 컬럼 UPDATE, 5 번 실행 모두)")
-    stat_tile(slide, LEFT + 3.2, 4.85, 3.0, 1.95, "200 / 200", "R9-c — 두 변경이 모두 남은 회차\n(@DynamicUpdate, 같은 전체 실행)")
+    table(slide, LEFT, 1.4, [0.75, 3.85, 4.2, 3.33], rows, size=11.5, row_h=0.8, bold_first_col=True)
+    stat_tile(slide, LEFT, 4.85, 3.0, 1.95, f"{R1D_BOTH_KEPT}", "R1-d — 200 회 중 두 변경이 모두 남은 회차\n(전 컬럼 UPDATE)")
+    stat_tile(slide, LEFT + 3.2, 4.85, 3.0, 1.95, f"{R9C_BOTH_KEPT}", "R9-c — 200 회 중 두 변경이 모두 남은 회차\n(@DynamicUpdate)")
     textbox(slide, LEFT + 6.5, 4.85, CONTENT_W - 6.5, 1.95, [
         {"text": "왜 갈리나", "bold": True, "size": 13.5, "space_after": 4},
         {"text": "update 트랜잭션 안의 SELECT 가 상대 커밋 **전**이면 모델의 다른 컬럼이 엔티티와 같아 SET 에서 빠진다(R9-b · R9-c).",
          "bullet": True, "size": 12},
         {"text": "상대 커밋 **뒤**면(모델을 받아 두고 시간이 흐른 경우) 옛 값이 ‘바뀐 컬럼’이 되어 다시 쓴다(R9-a). 컨슈머 처리 지연처럼 흔한 상황이다.",
          "bullet": True, "size": 12},
+    ])
+
+    # R10
+    slide = blank(prs)
+    header(slide, "R10 · 호출 메서드에 @Transactional — 뒤 요청은 자동으로 기다리지 않는다", "lab-refstyle · R10 (배치 1000)")
+    rows = [
+        ["", "앱 서비스 메서드 (조회 → 사본 → 층 서비스 update)", "뒤 호출이 기다리는 곳", "관측 결과"],
+        ["R10-a", "@Transactional 만 · consumer 가 UPDATE 를 보내고 커밋 전에 batch 가 호출",
+         "조회는 바로 끝남 → UPDATE 에서 대기(확인)", "예외 없음 · batch 가 옛 값으로 덮어써 consumer 변경 소실"],
+        ["R10-b", "@Transactional 만 · 동시 출발 200 회 반복", "—", f"예외 0 건 · {R10B_LOST} 회에서 한쪽 변경이 조용히 사라짐"],
+        ["R10-c", "@Transactional + 잠가 읽기(FOR NO KEY UPDATE, 대기)",
+         "조회에서 대기(확인) · UPDATE 는 아직 안 나감", "예외 없음 · 기다린 뒤 커밋된 값을 읽어 두 변경 모두 남음"],
+        ["R10-d", "〃 동시 출발 200 회 반복", "—", f"예외 0 건 · 두 변경 모두 남음 {R10D_BOTH_KEPT}/200"],
+        ["R10-e", "@Transactional(isolation = REPEATABLE_READ) · 동시 출발 200 회 반복", "UPDATE 에서 대기 후 실패",
+         f"조용한 소실 0 회 · {R10E_REJECTED} 회에서 한쪽이 직렬화 체인(40001)으로 실패"],
+    ]
+    table(slide, LEFT, 1.35, [0.72, 4.45, 2.86, 4.10], rows, size=11.5, row_h=0.55, bold_first_col=True)
+    stat_tile(slide, LEFT, 4.95, 2.6, 1.85, f"{R10B_LOST} / 200", "@Transactional 만 —\n예외 없이 한쪽 변경이 사라진 회차")
+    stat_tile(slide, LEFT + 2.78, 4.95, 2.6, 1.85, f"{R10D_BOTH_KEPT} / 200", "잠가 읽기(대기) —\n두 변경이 모두 남은 회차")
+    textbox(slide, LEFT + 5.65, 4.95, CONTENT_W - 5.65, 1.9, [
+        {"text": "왜 기다리지 않나", "bold": True, "size": 13.5, "space_after": 4},
+        {"text": "@Transactional 은 메서드를 한 트랜잭션으로 묶을 뿐 호출을 줄 세우지 않는다. 두 호출이 동시에 읽는다.",
+         "bullet": True, "size": 11.5},
+        {"text": "기다림은 같은 행에 UPDATE 를 보낼 때만 생긴다. 이미 둘 다 옛 값을 읽은 뒤라 덮어쓴다.",
+         "bullet": True, "size": 11.5},
+        {"text": "앞 요청을 기다렸다 최신 값으로 처리하려면 조회부터 잠가야 한다(잠가 읽기 · 대기).", "bullet": True, "size": 11.5},
     ])
 
     # 14~15. lab-classic
@@ -747,7 +797,7 @@ def build_results():
         slide = blank(prs)
         header(slide, f"lab-classic 결과 ({page}/2) — 일반 JPA 형태에서도 같은 결론",
                "lab-classic · " + ("T1~T4" if page == 1 else "T5~T9"))
-        table(slide, LEFT, 1.35, [1.2, 5.0, 5.93], rows, size=11, row_h=0.42, bold_first_col=True)
+        table(slide, LEFT, 1.35, [1.2, 5.0, 5.93], rows, size=11, row_h=0.44, bold_first_col=True)
 
     # 15. 배치 크기
     slide = blank(prs)
@@ -755,18 +805,18 @@ def build_results():
     textbox(slide, LEFT, 1.4, CONTENT_W, 5.5, [
         {"text": "같은 것", "bold": True, "size": 16, "space_after": 6},
         {"text": "예외 클래스 체인, 실패 시점, 최종 DB 값 — 어느 쪽이 실패하고 무엇이 남는지는 배치 크기와 무관하다 (R3 · R4 · R5, T2).",
-         "bullet": True, "size": 13.5, "space_after": 16},
+         "bullet": True, "size": 13, "space_after": 16},
         {"text": "달라진 것", "bold": True, "size": 16, "space_after": 6},
         {"text": "메시지 앞부분: 배치 `Batch update returned unexpected row count from update 0 (…)` / 끔 `Unexpected row count (…)`",
-         "bullet": True, "size": 13.5},
+         "bullet": True, "size": 13},
         {"text": "여러 건 DELETE (R4-b): 배치는 2 건을 모두 보낸 뒤 실패, 끔은 첫 DELETE 직후 실패해 둘째를 보내지 않는다.",
-         "bullet": True, "size": 13.5},
+         "bullet": True, "size": 13},
         {"text": "배치 1000 에서만 0 건 DELETE 실패 직후 같은 키로 SELECT 1 건이 더 나간다 (R3-d(ii), R4-b · 0 건 UPDATE 에는 없음). 원인 확인 필요.",
-         "bullet": True, "size": 13.5},
+         "bullet": True, "size": 13},
         {"text": "유니크 · 직렬화 실패 체인에 `java.sql.BatchUpdateException` 이 낀다 (배치일 때만). 메시지도 `could not execute batch [Batch entry 0 …]` vs `could not execute statement`.",
-         "bullet": True, "size": 13.5},
+         "bullet": True, "size": 13},
         {"text": "Hibernate 통계 optimisticFailureCount 는 배치(20 · 1000)에서 증가하지 않는다 (T2-f) — 통계로 낙관적 실패를 세는 모니터링은 배치 환경에서 0 으로 보인다.",
-         "bullet": True, "size": 13.5},
+         "bullet": True, "size": 13},
     ])
 
     # 16. 예상과 다른 점
@@ -777,7 +827,7 @@ def build_results():
         ["0 건 체인의 모양", "StaleObjectStateException 또는 StaleStateException", "둘 다 체인에 있음. 메시지는 “Row was updated or deleted…”가 아니라 “…unexpected row count… [SQL] for entity […]”"],
         ["R6-a 메시지", "낙관적 락 예외", "예외는 맞음. “Row was already updated or deleted … for entity […]”, StaleStateException 없음(SQL 전 merge 단계)"],
         ["R5-b 유니크 위반", "DataIntegrityViolationException 계열", "DuplicateKeyException 이 아니라 DataIntegrityViolationException 그 자체. flush 직접 호출 경로는 스프링 변환 없음"],
-        ["R1-d 소실 빈도", "실행마다 다른 횟수", "가끔이 아니라 매 회(200/200, 5 번 실행 모두). 사라진 쪽만 실행마다 다름"],
+        ["R1-d 소실 빈도", "실행마다 다른 횟수", f"가끔이 아니라 거의 매 회({R1D_LOST}/200). 사라진 쪽은 실행마다 다름"],
         ["R4-d(2) 같은 순번 재삽입", "예외 없이 덮어씀", "덮어씀 + 고치지 않은 item_no · item_name 까지 옛 값으로 되돌림"],
         ["배치 1000 의 0 건 DELETE", "—", "실패 직후 같은 키 SELECT 1 건 추가 (원인 확인 필요)"],
         ["R2-a 의 LockTimeoutException", "LockTimeoutException", "jakarta.persistence 가 아니라 org.hibernate.exception 패키지, 중간 예외 없음"],
@@ -791,31 +841,32 @@ def build_results():
         ["수단", "실측 효과", "한계 · 주의", "근거"],
         ["@Version", "겹친 동시 수정을 0 건 체인으로 바꿔 lost update 차단", "‘행 삭제’와 예외 클래스 · 메시지 틀이 같아 구분 불가", "T9-a·b"],
         ["도메인 서비스 잠가 읽기 (NOWAIT)", "즉시 실패, 해제 뒤 재호출하면 변경 보존", "층 서비스로 직접 쓰면 우회되어 덮어씀", "R2-a·b"],
-        ["@DynamicUpdate", "서로 다른 컬럼 수정이 둘 다 남음 (R9-c 200/200)", "참조 방식에서 모델을 받아 둔 뒤 상대가 먼저 커밋하면 옛 값을 다시 씀", "T1-d, R9"],
+        ["@Transactional 만 (호출 메서드)", "효과 없음 — 뒤 호출은 UPDATE 에서만 기다렸다 덮어씀", "‘트랜잭션으로 묶었으니 안전하다’는 기대와 다르다", "R10-a·b"],
+        ["@Transactional + 잠가 읽기 (대기)", f"뒤 호출이 조회에서 기다려 두 변경 모두 남음 ({R10D_BOTH_KEPT}/200)", "기다리는 동안 커넥션을 쥔다 · 잠그지 않는 쓰기 경로가 있으면 우회된다", "R10-c·d"],
+        ["@DynamicUpdate", f"서로 다른 컬럼 수정이 대부분 둘 다 남음 (R9-c {R9C_BOTH_KEPT}/200)", "참조 방식에서 모델을 받아 둔 뒤 상대가 먼저 커밋하면 옛 값을 다시 씀", "T1-d, R9"],
         ["@OptimisticLocking(DIRTY)", "같은 컬럼 충돌만 실패, 다른 컬럼은 둘 다 반영", "@DynamicUpdate 필요", "T7-a·b"],
-        ["REPEATABLE READ", "갱신 충돌을 40001 로 차단", "낙관적 락 예외가 아니라 CannotAcquireLockException 으로 온다", "R7, T2-d"],
+        ["REPEATABLE READ", "갱신 충돌을 40001 로 차단", "낙관적 락 예외가 아니라 CannotAcquireLockException 으로 온다", "R7, R10-e, T2-d"],
         ["재시도", "—", "@Version 없는 0 건 체인은 ‘행이 사라짐’ → 재시도하면 조회 실패로 바뀔 뿐", "R8"],
     ]
-    table(slide, LEFT, 1.4, [2.6, 3.7, 4.53, 1.3], rows, size=11.5, row_h=0.6, bold_first_col=True)
-    panel(slide, LEFT, 5.75, CONTENT_W, 1.1, fill=NOTE_FILL, paras=[
+    table(slide, LEFT, 1.32, [2.88, 3.7, 4.55, 1.0], rows, size=11, row_h=0.49, bold_first_col=True)
+    panel(slide, LEFT, 5.95, CONTENT_W, 0.85, fill=NOTE_FILL, paras=[
         {"text": "확인 필요 (미실험 · 추론): 참조 방식의 update 는 새 트랜잭션에서 엔티티를 다시 읽고 모델 값을 덮어쓴다(R9-a 가 @DynamicUpdate 로 막지 못한 이유). "
                  "같은 이유로 엔티티에 @Version 만 붙이면, 모델을 미리 받아 둔 경우(R1-a · R9-a)에는 다시 읽은 최신 버전으로 비교하므로 lost update 가 막히지 않을 것으로 보인다. 후속 실험을 권한다.",
-         "size": 12},
-    ], pad=0.15)
+         "size": 11},
+    ], pad=0.12)
 
     # 18. 부록
     slide = blank(prs)
     header(slide, "부록 — 테스트 · 증거 위치와 확인 필요 항목", "부록")
     rows = [
         ["항목", "내용"],
-        ["테스트 소스", "lab-refstyle/src/test/java/lab/optlock/refstyle/ (R1~R9) · lab-classic/src/test/java/lab/optlock/classic/ (T1~T9)"],
-        ["src/main 추가", "lab-refstyle 의 lab.optlock.refstyle.variant.dynamicupdate — R9 대조군(@DynamicUpdate 엔티티 · 매퍼 · 리포지토리 · 층 서비스). 기존 코드는 그대로"],
+        ["테스트 소스", "lab-refstyle/src/test/java/lab/optlock/refstyle/ (R1~R10) · lab-classic/src/test/java/lab/optlock/classic/ (T1~T9)"],
+        ["src/main 추가", "lab.optlock.refstyle.variant.dynamicupdate — R9 대조군(@DynamicUpdate 엔티티 · 매퍼 · 리포지토리 · 층 서비스)\nlab.optlock.refstyle.app — R10 앱 서비스(@Transactional 메서드), 층 서비스에 getForUpdate(id, LockWait) 추가. 기존 동작은 그대로"],
         ["증거", "evidence/lab-refstyle/<클래스>/<메서드>.log · SUMMARY.md\nevidence/lab-classic/<클래스>/<메서드>.log · SUMMARY.md"],
-        ["마지막 실행", f"{DATE} 12:41 local/lane.sh refstyle :lab-refstyle:test — 49 / 49 통과\nlab-classic SUMMARY.md ({DATE} 12:32) — 46 / 46 통과"],
-        ["도구 변경 (실험 중 반영)", "pgjdbc 를 testFixturesApi 로 노출(PSQLException 직접 단언) · Evidence.pauseSqlLog 추가(R1-d 로그 10,222 → 176 줄)"],
+        ["마지막 실행", f"{DATE} local/verify-in-docker.sh (JDK 25 컨테이너 + PostgreSQL 17.6 컨테이너)\nlab-refstyle 54 / 54 · lab-classic 46 / 46 통과 (lab-support 도구 자체 검증 3 건 별도)"],
         ["확인 필요", "배치 1000 에서 0 건 DELETE 직후 추가 SELECT 의 원인\n참조 방식(모델 왕복)에서 @Version 의 실제 효과 (미실험)"],
     ]
-    table(slide, LEFT, 1.4, [2.8, 9.33], rows, size=12, row_h=0.6, bold_first_col=True)
+    table(slide, LEFT, 1.4, [2.8, 9.33], rows, size=12, row_h=0.72, bold_first_col=True)
 
     finish(prs, SOURCE)
     path = OUT_DIR / "02-experiment-results-version-optimistic-lock.pptx"

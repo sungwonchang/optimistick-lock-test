@@ -6,29 +6,29 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:43:59.650 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
-03:43:59.651 [Test worker] SQL       delete from lab_classic.classic_order co1_0
-03:43:59.653 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
-03:43:59.653 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:43:59.653 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:43:59.656 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=283)
-03:43:59.658 [tx2        ] NOTE      BEGIN (isolation=REPEATABLE_READ, backend pid=284)
-03:43:59.659 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:43:59.659 [tx2        ] BIND      binding parameter (1:BIGINT) <- [7]
-03:43:59.660 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:43:59.660 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
-03:43:59.661 [tx1        ] SQL       select l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order_line l1_0 where l1_0.order_id=?
-03:43:59.661 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
-03:43:59.663 [tx1        ] NOTE      COMMIT 시작
-03:43:59.663 [tx1        ] SQL       delete from lab_classic.classic_order where id=?
-03:43:59.663 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
-03:43:59.666 [tx1        ] NOTE      COMMIT 완료
-03:43:59.666 [tx2        ] NOTE      COMMIT 시작
-03:43:59.667 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
-03:43:59.667 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-after-delete-rr]
-03:43:59.667 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:43:59.667 [tx2        ] BIND      binding parameter (3:BIGINT) <- [7]
-03:43:59.669 [Test worker] EXCEPTION tx2 커밋 (REPEATABLE_READ 삭제된 행 수정)
+08:03:41.677 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+08:03:41.678 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+08:03:41.679 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+08:03:41.679 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:41.679 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:41.683 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=961)
+08:03:41.685 [tx2        ] NOTE      BEGIN (isolation=REPEATABLE_READ, backend pid=970)
+08:03:41.687 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:41.687 [tx2        ] BIND      binding parameter (1:BIGINT) <- [7]
+08:03:41.689 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:41.689 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
+08:03:41.690 [tx1        ] SQL       select l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order_line l1_0 where l1_0.order_id=?
+08:03:41.690 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
+08:03:41.692 [tx1        ] NOTE      COMMIT 시작
+08:03:41.692 [tx1        ] SQL       delete from lab_classic.classic_order where id=?
+08:03:41.692 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
+08:03:41.693 [tx1        ] NOTE      COMMIT 완료
+08:03:41.693 [tx2        ] NOTE      COMMIT 시작
+08:03:41.694 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+08:03:41.694 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-after-delete-rr]
+08:03:41.694 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:41.694 [tx2        ] BIND      binding parameter (3:BIGINT) <- [7]
+08:03:41.698 [Test worker] EXCEPTION tx2 커밋 (REPEATABLE_READ 삭제된 행 수정)
                                      org.springframework.dao.CannotAcquireLockException: could not execute statement [ERROR: could not serialize access due to concurrent delete] [update lab_classic.classic_order set field_a=?,field_b=? where id=?]; SQL [update lab_classic.classic_order set field_a=?,field_b=? where id=?]
                                        caused by org.hibernate.exception.LockAcquisitionException: could not execute statement [ERROR: could not serialize access due to concurrent delete] [update lab_classic.classic_order set field_a=?,field_b=? where id=?]
                                          caused by org.postgresql.util.PSQLException: ERROR: could not serialize access due to concurrent delete [SQLState=40001]

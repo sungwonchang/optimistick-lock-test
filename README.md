@@ -1,7 +1,7 @@
 # `@Version` 없는 JPA 엔티티에서 낙관적 락 예외가 나는가
 
 "버전 필드가 없으면 낙관적 락 예외가 나지 않는다"는 주장을 실행 가능한 테스트로 판정한 저장소다.
-Spring Boot 4.2.0 · Hibernate ORM 7.4.15 · PostgreSQL 17.6 · JDK 25 에서 테스트 98 건(`lab-classic` 46 · `lab-refstyle` 49 · `lab-support` 3)이 모두 통과한다.
+Spring Boot 4.2.0 · Hibernate ORM 7.4.15 · PostgreSQL 17.6 · JDK 25 에서 테스트 103 건(`lab-classic` 46 · `lab-refstyle` 54 · `lab-support` 3)이 모두 통과한다.
 Docker 만으로 재현할 수 있고([실행 방법](#실행-방법)), `evidence/` 의 증거는 2026-12-04 에 Docker 에서 돌린 결과다.
 
 ## 결론
@@ -30,7 +30,8 @@ Hibernate 는 버전 유무와 무관하게 엔티티 UPDATE · DELETE 마다 1 
 |---|---|---|---|
 | 변경 감지 UPDATE 끼리, 서로 다른 컬럼 (기본 격리수준 READ COMMITTED) | 예외 없음. 뒤쪽이 기다렸다가 성공, 전 컬럼 UPDATE 라 앞쪽 변경이 사라진다 | 없음 | T1-a · T1-b, R1-b |
 | 〃 같은 컬럼 | 예외 없음. 나중에 커밋한 값이 남는다 | 없음 | T1-c, R1-c |
-| 서비스 `update` 를 두 스레드가 200 회 동시 호출 | 예외 0 건. 거의 매 회 한쪽 변경이 사라졌다(실행마다 다르다. 관측한 범위는 200 회 중 198~200 회) | 없음 | R1-d |
+| 서비스 `update` 를 두 스레드가 200 회 동시 호출 | 예외 0 건. 거의 매 회 한쪽 변경이 사라졌다(실행마다 다르다. 관측한 범위는 200 회 중 190~200 회) | 없음 | R1-d |
+| 호출하는 메서드에 `@Transactional` 을 걸고 그 안에서 조회 → 수정 | 예외 없음. 위와 같다([아래](#호출하는-메서드에-transactional-이-있으면-뒤-요청이-기다리나)) | 없음 | R10-a · R10-b |
 | 잠가 읽기(`FOR NO KEY UPDATE NOWAIT`) 후 수정 | 뒤쪽이 기다리지 않고 바로 실패. 잠금이 풀린 뒤 다시 부르면 성공하고 변경이 보존된다 | `CannotAcquireLockException ← LockTimeoutException ← PSQLException` (SQLState 55P03) | R2-a |
 | 한쪽은 잠가 읽기, 다른 쪽은 잠금 없는 `update` | 예외 없음. 잠금 없는 쪽이 UPDATE 에서 기다렸다가 덮어쓴다 | 없음 | R2-b |
 | 격리수준을 REPEATABLE READ 로 올림 | 뒤쪽 실패. 변경은 보존되지만 낙관적 락 예외가 아니다 | `CannotAcquireLockException ← LockAcquisitionException ← BatchUpdateException ← PSQLException` (SQLState 40001) | R7, T2-d |
@@ -42,6 +43,21 @@ Hibernate 는 버전 유무와 무관하게 엔티티 UPDATE · DELETE 마다 1 
 
 버전 없는 엔티티의 UPDATE 는 `update … set <전 컬럼> where id=?` 이다. 뒤쪽 UPDATE 는 앞쪽이 커밋하면 같은 키로 다시 매치되어 1 건 처리되므로 Hibernate 가 이상을 알 방법이 없다.
 체인의 `BatchUpdateException` 은 JDBC 배치로 나간 문장이 SQL 오류로 실패했을 때만 낀다(배치를 끄면 없다).
+
+## 호출하는 메서드에 `@Transactional` 이 있으면 뒤 요청이 기다리나
+
+기다리지 않는다. `@Transactional` 은 메서드를 한 트랜잭션으로 묶을 뿐 호출을 줄 세우지 않는다.
+두 호출은 각자 트랜잭션을 열어 동시에 진행하고, 기다림은 같은 행에 UPDATE 를 보내는 순간에만 생긴다. 그때는 이미 둘 다 옛 값을 읽은 뒤다.
+
+앱 서비스 메서드 하나에 `@Transactional` 을 걸고 그 안에서 조회 → 수정을 하게 한 뒤, 두 스레드가 같은 주문의 서로 다른 컬럼을 동시에 고치도록 200 회 불렀다(R10).
+
+| 메서드 | 뒤쪽 호출이 기다리는 곳 | 200 회 동시 호출 결과 | 증거 |
+|---|---|---|---|
+| `@Transactional` 만 | 조회는 바로 끝나고 UPDATE 에서만 기다린다 | 예외 0 건. 거의 매 회 한쪽 변경이 조용히 사라졌다 | R10-a · R10-b |
+| `@Transactional` + 잠가 읽기(`SELECT … FOR NO KEY UPDATE`, 대기) | 조회에서 기다렸다가 상대가 커밋한 값을 읽는다 | 예외 0 건. 200 회 모두 두 변경이 남았다 | R10-c · R10-d |
+| `@Transactional(isolation = REPEATABLE_READ)` | UPDATE 에서 기다린 뒤 실패한다 | 조용히 사라진 변경 0 회. 겹친 회차마다 한쪽이 `CannotAcquireLockException`(SQLState 40001)으로 실패했다 | R10-e |
+
+"뒤 요청이 앞 요청을 기다렸다가 최신 값으로 처리"되게 하려면 잠가 읽기가 필요하다. 참조 방식의 도메인 서비스는 잠가 읽되 기다리지 않는(NOWAIT) 쪽이라, 겹치면 뒤쪽이 바로 실패한다(R2-a).
 
 ## 삭제나 생성이 끼면
 
@@ -101,7 +117,7 @@ Hibernate 는 버전 유무와 무관하게 엔티티 UPDATE · DELETE 마다 1 
 - **`create` 는 merge 다**. 이미 있는 키는 예외 없이 덮어쓰고(R5-a), 지워진 키는 다시 INSERT 한다(R6-c). 생성형 키 엔티티만 지워진 id 에서 예외가 난다(R6-a).
 - **0 건 체인을 재시도하면 조회 실패가 된다**(R8). 행이 없어졌기 때문이다. 재시도로 성공하는 것은 잠금 실패(R2-a)쪽이다.
 - **`@DynamicUpdate` 는 변경 유실을 줄이지만 없애지 못한다**(R9, 참조 방식에 `@DynamicUpdate` 만 더한 대조군).
-  - 양쪽이 같은 시점의 값을 읽은 채 겹치면 UPDATE 가 자기가 바꾼 컬럼만 SET 해서 두 변경이 모두 남는다(R9-b). 200 회 동시 호출에서 대부분이 그랬다(R9-c: 실행마다 다르다. 관측한 범위는 186~200 회). 같은 각본의 R1-d 는 거의 매 회 한쪽이 사라졌다.
+  - 양쪽이 같은 시점의 값을 읽은 채 겹치면 UPDATE 가 자기가 바꾼 컬럼만 SET 해서 두 변경이 모두 남는다(R9-b). 200 회 동시 호출에서 대부분이 그랬다(R9-c: 실행마다 다르다. 관측한 범위는 185~200 회). 같은 각본의 R1-d 는 거의 매 회 한쪽이 사라졌다.
   - 모델을 받아 둔 뒤 상대가 먼저 커밋하면, `update` 가 새로 읽은 행과 모델의 옛 값이 달라 그 컬럼도 "바뀐 컬럼"이 되고 옛 값으로 덮어쓴다(R9-a).
 
 ## 예상과 달랐던 관측
@@ -121,7 +137,7 @@ Hibernate 는 버전 유무와 무관하게 엔티티 UPDATE · DELETE 마다 1 
 | Hibernate ORM | 7.4.15.Final |
 | DB | PostgreSQL 17.6 (Docker), pgjdbc 42.7.14 |
 | JDK · 빌드 | JDK 25 (toolchain), Gradle 9.9.3 |
-| 격리수준 | PostgreSQL 기본값 READ COMMITTED (T2-d · R7 만 REPEATABLE READ) |
+| 격리수준 | PostgreSQL 기본값 READ COMMITTED (T2-d · R7 · R10-e 만 REPEATABLE READ) |
 | `hibernate.jdbc.batch_size` | 1000 (참조 설정). 대조군 0 · 20 |
 | 그 밖의 참조 설정 | `order_inserts` · `order_updates` 켬, 커넥션 auto-commit 끔, pgjdbc `reWriteBatchedInserts=true`, open-in-view 끔 |
 | JDBC URL 옵션 | `useAffectedRows` 는 MySQL Connector/J 전용이라 해당 없음 |
@@ -159,7 +175,7 @@ docker compose -f local/docker-compose.yml --profile verify down   # 내린다 (
 |---|---|
 | `lab-support` | 공용 설정(`application.yml`), 리포지토리 확장(`get` · `getForUpdate`), 테스트 도구(`src/testFixtures`) |
 | `lab-classic` | 일반 JPA 형태(생성형 `@Id`, `@OneToMany` + orphanRemoval, `@SecondaryTable`, `@Version` 대조군)의 시나리오 T1~T9 |
-| `lab-refstyle` | 참조 방식 도메인 층(entity · model · mapper · repository · service + 도메인 서비스)의 시나리오 R1~R8, `@DynamicUpdate` 대조군 R9 |
+| `lab-refstyle` | 참조 방식 도메인 층(entity · model · mapper · repository · service + 도메인 서비스)의 시나리오 R1~R8, `@DynamicUpdate` 대조군 R9, `@Transactional` 앱 서비스 R10 |
 | `local/` | `docker-compose.yml`(PostgreSQL 17 + 테스트 실행기), `verify-in-docker.sh`, `use-jdk25.sh`, `lane.sh` |
 | `evidence/` | 테스트별 증거 |
 | `docs/` | 보고용 덱(pptx)과 생성 스크립트 `build_decks.py`. 덱의 수치는 스크립트에 옮겨 적은 값이라 `evidence/` 를 다시 만들어도 따라 바뀌지 않는다 |

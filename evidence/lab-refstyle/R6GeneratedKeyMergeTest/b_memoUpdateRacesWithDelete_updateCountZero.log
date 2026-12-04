@@ -6,36 +6,36 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:45:05.909 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
-03:45:05.909 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
-03:45:05.910 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
-03:45:05.991 [Test worker] SQL       insert into lab_ref.sample_memo (owner_no,title,updated_at,updated_by) values (?,?,?,?)
-03:45:05.998 [Test worker] BIND      binding parameter (1:VARCHAR) <- [M-0001]
-03:45:05.998 [Test worker] BIND      binding parameter (2:VARCHAR) <- [seed-title]
-03:45:05.998 [Test worker] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T03:45:05.989969289Z]
-03:45:05.998 [Test worker] BIND      binding parameter (4:VARCHAR) <- [Test worker]
-03:45:06.053 [batch      ] NOTE      BEGIN (isolation=DEFAULT, backend pid=490)
-03:45:06.054 [batch      ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
-03:45:06.054 [batch      ] BIND      binding parameter (1:BIGINT) <- [1]
-03:45:06.057 [consumer   ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
-03:45:06.057 [consumer   ] BIND      binding parameter (1:BIGINT) <- [1]
-03:45:06.058 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
-03:45:06.058 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
-03:45:06.058 [consumer   ] SQL       delete from lab_ref.sample_memo where id=?
-03:45:06.058 [consumer   ] BIND      binding parameter (1:BIGINT) <- [1]
-03:45:06.058 [consumer   ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
-03:45:06.059 [batch      ] NOTE      COMMIT 시작
-03:45:06.059 [batch      ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
-03:45:06.059 [batch      ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
-03:45:06.059 [batch      ] SQL       update lab_ref.sample_memo set owner_no=?,title=?,updated_at=?,updated_by=? where id=?
-03:45:06.059 [batch      ] BIND      binding parameter (1:VARCHAR) <- [M-0001]
-03:45:06.059 [batch      ] BIND      binding parameter (2:VARCHAR) <- [batch-title]
-03:45:06.059 [batch      ] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T03:45:06.059322908Z]
-03:45:06.059 [batch      ] BIND      binding parameter (4:VARCHAR) <- [batch]
-03:45:06.059 [batch      ] BIND      binding parameter (5:BIGINT) <- [1]
-03:45:06.059 [batch      ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
-03:45:06.060 [batch      ] BATCH     Aborting JDBC batch - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
-03:45:06.060 [Test worker] EXCEPTION batch 커밋 (지워진 메모를 UPDATE)
+08:07:01.932 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+08:07:01.933 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+08:07:01.934 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+08:07:02.046 [Test worker] SQL       insert into lab_ref.sample_memo (owner_no,title,updated_at,updated_by) values (?,?,?,?)
+08:07:02.053 [Test worker] BIND      binding parameter (1:VARCHAR) <- [M-0001]
+08:07:02.053 [Test worker] BIND      binding parameter (2:VARCHAR) <- [seed-title]
+08:07:02.053 [Test worker] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T08:07:02.044355738Z]
+08:07:02.053 [Test worker] BIND      binding parameter (4:VARCHAR) <- [Test worker]
+08:07:02.221 [batch      ] NOTE      BEGIN (isolation=DEFAULT, backend pid=1543)
+08:07:02.224 [batch      ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+08:07:02.224 [batch      ] BIND      binding parameter (1:BIGINT) <- [1]
+08:07:02.232 [consumer   ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+08:07:02.232 [consumer   ] BIND      binding parameter (1:BIGINT) <- [1]
+08:07:02.234 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
+08:07:02.234 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
+08:07:02.234 [consumer   ] SQL       delete from lab_ref.sample_memo where id=?
+08:07:02.234 [consumer   ] BIND      binding parameter (1:BIGINT) <- [1]
+08:07:02.234 [consumer   ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
+08:07:02.236 [batch      ] NOTE      COMMIT 시작
+08:07:02.237 [batch      ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
+08:07:02.237 [batch      ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
+08:07:02.237 [batch      ] SQL       update lab_ref.sample_memo set owner_no=?,title=?,updated_at=?,updated_by=? where id=?
+08:07:02.237 [batch      ] BIND      binding parameter (1:VARCHAR) <- [M-0001]
+08:07:02.237 [batch      ] BIND      binding parameter (2:VARCHAR) <- [batch-title]
+08:07:02.237 [batch      ] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T08:07:02.236843197Z]
+08:07:02.237 [batch      ] BIND      binding parameter (4:VARCHAR) <- [batch]
+08:07:02.237 [batch      ] BIND      binding parameter (5:BIGINT) <- [1]
+08:07:02.237 [batch      ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
+08:07:02.238 [batch      ] BATCH     Aborting JDBC batch - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#UPDATE]
+08:07:02.239 [Test worker] EXCEPTION batch 커밋 (지워진 메모를 UPDATE)
                                      org.springframework.orm.ObjectOptimisticLockingFailureException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_ref.sample_memo set owner_no=?,title=?,updated_at=?,updated_by=? where id=?] for entity [lab.optlock.refstyle.memo.entity.SampleMemoEntity with id '1']
                                        caused by org.hibernate.StaleObjectStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_ref.sample_memo set owner_no=?,title=?,updated_at=?,updated_by=? where id=?] for entity [lab.optlock.refstyle.memo.entity.SampleMemoEntity with id '1']
                                          caused by org.hibernate.StaleStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_ref.sample_memo set owner_no=?,title=?,updated_at=?,updated_by=? where id=?]
@@ -84,4 +84,4 @@ ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernat
                                      	at org.hibernate.jdbc.Expectation$RowCount.verifyOutcome(Expectation.java:173)
                                      	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.checkRowCounts(BatchImpl.java:472)
                                      	... 28 more
-03:45:06.108 [Test worker] SQL       select count(*) from lab_ref.sample_memo sme1_0
+08:07:02.435 [Test worker] SQL       select count(*) from lab_ref.sample_memo sme1_0

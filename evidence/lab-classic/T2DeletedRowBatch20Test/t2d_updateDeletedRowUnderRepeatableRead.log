@@ -6,36 +6,36 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=20 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:43:56.613 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
-03:43:56.614 [Test worker] SQL       delete from lab_classic.classic_order co1_0
-03:43:56.615 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
-03:43:56.615 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:43:56.615 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:43:56.617 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=270)
-03:43:56.619 [tx2        ] NOTE      BEGIN (isolation=REPEATABLE_READ, backend pid=271)
-03:43:56.619 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:43:56.619 [tx2        ] BIND      binding parameter (1:BIGINT) <- [7]
-03:43:56.620 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:43:56.620 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
-03:43:56.621 [tx1        ] SQL       select l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order_line l1_0 where l1_0.order_id=?
-03:43:56.621 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
-03:43:56.622 [tx1        ] NOTE      COMMIT 시작
-03:43:56.622 [tx1        ] BATCH     Created JDBC batch (20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
-03:43:56.622 [tx1        ] BATCH     Adding to JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
-03:43:56.622 [tx1        ] SQL       delete from lab_classic.classic_order where id=?
-03:43:56.622 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
-03:43:56.622 [tx1        ] BATCH     Executing JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
-03:43:56.623 [tx1        ] NOTE      COMMIT 완료
-03:43:56.623 [tx2        ] NOTE      COMMIT 시작
-03:43:56.623 [tx2        ] BATCH     Created JDBC batch (20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:56.623 [tx2        ] BATCH     Adding to JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:56.623 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
-03:43:56.623 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-after-delete-rr]
-03:43:56.623 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:43:56.623 [tx2        ] BIND      binding parameter (3:BIGINT) <- [7]
-03:43:56.623 [tx2        ] BATCH     Executing JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:56.624 [tx2        ] BATCH     Aborting JDBC batch - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:56.626 [Test worker] EXCEPTION tx2 커밋 (REPEATABLE_READ 삭제된 행 수정)
+08:03:27.785 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+08:03:27.787 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+08:03:27.787 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+08:03:27.788 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:27.788 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:27.792 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=909)
+08:03:27.793 [tx2        ] NOTE      BEGIN (isolation=REPEATABLE_READ, backend pid=910)
+08:03:27.794 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:27.794 [tx2        ] BIND      binding parameter (1:BIGINT) <- [7]
+08:03:27.795 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:27.795 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
+08:03:27.797 [tx1        ] SQL       select l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order_line l1_0 where l1_0.order_id=?
+08:03:27.797 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
+08:03:27.800 [tx1        ] NOTE      COMMIT 시작
+08:03:27.800 [tx1        ] BATCH     Created JDBC batch (20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+08:03:27.800 [tx1        ] BATCH     Adding to JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+08:03:27.800 [tx1        ] SQL       delete from lab_classic.classic_order where id=?
+08:03:27.800 [tx1        ] BIND      binding parameter (1:BIGINT) <- [7]
+08:03:27.800 [tx1        ] BATCH     Executing JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+08:03:27.803 [tx1        ] NOTE      COMMIT 완료
+08:03:27.803 [tx2        ] NOTE      COMMIT 시작
+08:03:27.804 [tx2        ] BATCH     Created JDBC batch (20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:27.804 [tx2        ] BATCH     Adding to JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:27.804 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+08:03:27.804 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-after-delete-rr]
+08:03:27.804 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:27.804 [tx2        ] BIND      binding parameter (3:BIGINT) <- [7]
+08:03:27.804 [tx2        ] BATCH     Executing JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:27.805 [tx2        ] BATCH     Aborting JDBC batch - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:27.808 [Test worker] EXCEPTION tx2 커밋 (REPEATABLE_READ 삭제된 행 수정)
                                      org.springframework.dao.CannotAcquireLockException: could not execute batch [Batch entry 0 update lab_classic.classic_order set field_a=('tx2-after-delete-rr'),field_b=('init-B') where id=('7'::int8) was aborted: ERROR: could not serialize access due to concurrent delete  Call getNextException to see other errors in the batch.] [update lab_classic.classic_order set field_a=?,field_b=? where id=?]; SQL [update lab_classic.classic_order set field_a=?,field_b=? where id=?]
                                        caused by org.hibernate.exception.LockAcquisitionException: could not execute batch [Batch entry 0 update lab_classic.classic_order set field_a=('tx2-after-delete-rr'),field_b=('init-B') where id=('7'::int8) was aborted: ERROR: could not serialize access due to concurrent delete  Call getNextException to see other errors in the batch.] [update lab_classic.classic_order set field_a=?,field_b=? where id=?]
                                          caused by java.sql.BatchUpdateException: Batch entry 0 update lab_classic.classic_order set field_a=('tx2-after-delete-rr'),field_b=('init-B') where id=('7'::int8) was aborted: ERROR: could not serialize access due to concurrent delete  Call getNextException to see other errors in the batch. [SQLState=40001]

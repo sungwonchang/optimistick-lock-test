@@ -6,39 +6,39 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:43:51.889 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
-03:43:51.914 [Test worker] SQL       delete from lab_classic.classic_order co1_0
-03:43:51.915 [Test worker] SQL       delete from lab_classic.classic_order_dynamic_update duo1_0
-03:43:52.112 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
-03:43:52.134 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:43:52.134 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:43:52.279 [Test worker] SQL       insert into lab_classic.classic_order_dynamic_update (field_a,field_b) values (?,?)
-03:43:52.279 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:43:52.279 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:43:52.356 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
-03:43:52.362 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
-03:43:52.436 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:43:52.438 [tx1        ] BIND      binding parameter (1:BIGINT) <- [1]
-03:43:52.497 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:43:52.497 [tx2        ] BIND      binding parameter (1:BIGINT) <- [1]
-03:43:52.499 [tx1        ] NOTE      COMMIT 시작
-03:43:52.514 [tx1        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:52.517 [tx1        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:52.517 [tx1        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
-03:43:52.517 [tx1        ] BIND      binding parameter (1:VARCHAR) <- [tx1-A]
-03:43:52.517 [tx1        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:43:52.517 [tx1        ] BIND      binding parameter (3:BIGINT) <- [1]
-03:43:52.522 [tx1        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:52.526 [tx1        ] NOTE      COMMIT 완료
-03:43:52.527 [tx2        ] NOTE      COMMIT 시작
-03:43:52.527 [tx2        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:52.527 [tx2        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:52.527 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
-03:43:52.527 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-A]
-03:43:52.527 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:43:52.527 [tx2        ] BIND      binding parameter (3:BIGINT) <- [1]
-03:43:52.527 [tx2        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:52.529 [tx2        ] NOTE      COMMIT 완료
-03:43:52.530 [Test worker] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:43:52.530 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
-03:43:52.532 [Test worker] NOTE      최종 DB 값: fieldA=tx2-A, fieldB=init-B
+08:03:09.601 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+08:03:09.808 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+08:03:09.813 [Test worker] SQL       delete from lab_classic.classic_order_dynamic_update duo1_0
+08:03:11.125 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+08:03:11.193 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:11.194 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:11.920 [Test worker] SQL       insert into lab_classic.classic_order_dynamic_update (field_a,field_b) values (?,?)
+08:03:11.921 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:11.921 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:12.352 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=725)
+08:03:12.369 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=849)
+08:03:12.960 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:12.977 [tx1        ] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:13.339 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:13.339 [tx2        ] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:13.343 [tx1        ] NOTE      COMMIT 시작
+08:03:13.376 [tx1        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:13.381 [tx1        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:13.382 [tx1        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+08:03:13.383 [tx1        ] BIND      binding parameter (1:VARCHAR) <- [tx1-A]
+08:03:13.383 [tx1        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:13.383 [tx1        ] BIND      binding parameter (3:BIGINT) <- [1]
+08:03:13.402 [tx1        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:13.436 [tx1        ] NOTE      COMMIT 완료
+08:03:13.438 [tx2        ] NOTE      COMMIT 시작
+08:03:13.439 [tx2        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:13.439 [tx2        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:13.440 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+08:03:13.440 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-A]
+08:03:13.440 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:13.440 [tx2        ] BIND      binding parameter (3:BIGINT) <- [1]
+08:03:13.440 [tx2        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:13.443 [tx2        ] NOTE      COMMIT 완료
+08:03:13.447 [Test worker] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:13.447 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:13.451 [Test worker] NOTE      최종 DB 값: fieldA=tx2-A, fieldB=init-B

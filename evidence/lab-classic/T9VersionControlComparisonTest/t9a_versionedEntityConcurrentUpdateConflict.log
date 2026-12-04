@@ -6,45 +6,45 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:44:01.380 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
-03:44:01.381 [Test worker] SQL       delete from lab_classic.classic_order co1_0
-03:44:01.382 [Test worker] SQL       delete from lab_classic.classic_order_versioned vo1_0
-03:44:01.399 [Test worker] SQL       insert into lab_classic.classic_order_versioned (field_a,field_b,version) values (?,?,?)
-03:44:01.399 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:44:01.399 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:44:01.399 [Test worker] BIND      binding parameter (3:BIGINT) <- [0]
-03:44:01.400 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
-03:44:01.400 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:44:01.400 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:44:01.402 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
-03:44:01.402 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
-03:44:01.403 [tx1        ] SQL       select vo1_0.id,vo1_0.field_a,vo1_0.field_b,vo1_0.version from lab_classic.classic_order_versioned vo1_0 where vo1_0.id=?
-03:44:01.403 [tx1        ] BIND      binding parameter (1:BIGINT) <- [1]
-03:44:01.405 [tx2        ] SQL       select vo1_0.id,vo1_0.field_a,vo1_0.field_b,vo1_0.version from lab_classic.classic_order_versioned vo1_0 where vo1_0.id=?
-03:44:01.405 [tx2        ] BIND      binding parameter (1:BIGINT) <- [1]
-03:44:01.406 [tx1        ] NOTE      COMMIT 시작
-03:44:01.407 [tx1        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
-03:44:01.407 [tx1        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
-03:44:01.407 [tx1        ] SQL       update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?
-03:44:01.407 [tx1        ] BIND      binding parameter (1:VARCHAR) <- [tx1-A]
-03:44:01.407 [tx1        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:44:01.407 [tx1        ] BIND      binding parameter (3:BIGINT) <- [1]
-03:44:01.407 [tx1        ] BIND      binding parameter (4:BIGINT) <- [1]
-03:44:01.407 [tx1        ] BIND      binding parameter (5:BIGINT) <- [0]
-03:44:01.407 [tx1        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
-03:44:01.408 [tx1        ] NOTE      COMMIT 완료
-03:44:01.408 [tx2        ] NOTE      COMMIT 시작
-03:44:01.409 [tx2        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
-03:44:01.409 [tx2        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
-03:44:01.409 [tx2        ] SQL       update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?
-03:44:01.409 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:44:01.409 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [tx2-B]
-03:44:01.409 [tx2        ] BIND      binding parameter (3:BIGINT) <- [1]
-03:44:01.409 [tx2        ] BIND      binding parameter (4:BIGINT) <- [1]
-03:44:01.409 [tx2        ] BIND      binding parameter (5:BIGINT) <- [0]
-03:44:01.409 [tx2        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
-03:44:01.409 [tx2        ] BATCH     Aborting JDBC batch - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
-03:44:01.410 [Test worker] EXCEPTION tx2 커밋 (@Version 충돌)
+08:03:44.717 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+08:03:44.718 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+08:03:44.719 [Test worker] SQL       delete from lab_classic.classic_order_versioned vo1_0
+08:03:44.754 [Test worker] SQL       insert into lab_classic.classic_order_versioned (field_a,field_b,version) values (?,?,?)
+08:03:44.754 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:44.754 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:44.754 [Test worker] BIND      binding parameter (3:BIGINT) <- [0]
+08:03:44.757 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+08:03:44.757 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:44.757 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:44.760 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=725)
+08:03:44.760 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=849)
+08:03:44.761 [tx1        ] SQL       select vo1_0.id,vo1_0.field_a,vo1_0.field_b,vo1_0.version from lab_classic.classic_order_versioned vo1_0 where vo1_0.id=?
+08:03:44.761 [tx1        ] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:44.765 [tx2        ] SQL       select vo1_0.id,vo1_0.field_a,vo1_0.field_b,vo1_0.version from lab_classic.classic_order_versioned vo1_0 where vo1_0.id=?
+08:03:44.765 [tx2        ] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:44.767 [tx1        ] NOTE      COMMIT 시작
+08:03:44.767 [tx1        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+08:03:44.767 [tx1        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+08:03:44.767 [tx1        ] SQL       update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?
+08:03:44.767 [tx1        ] BIND      binding parameter (1:VARCHAR) <- [tx1-A]
+08:03:44.767 [tx1        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:44.767 [tx1        ] BIND      binding parameter (3:BIGINT) <- [1]
+08:03:44.767 [tx1        ] BIND      binding parameter (4:BIGINT) <- [1]
+08:03:44.767 [tx1        ] BIND      binding parameter (5:BIGINT) <- [0]
+08:03:44.767 [tx1        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+08:03:44.768 [tx1        ] NOTE      COMMIT 완료
+08:03:44.769 [tx2        ] NOTE      COMMIT 시작
+08:03:44.769 [tx2        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+08:03:44.769 [tx2        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+08:03:44.769 [tx2        ] SQL       update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?
+08:03:44.769 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:44.769 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [tx2-B]
+08:03:44.769 [tx2        ] BIND      binding parameter (3:BIGINT) <- [1]
+08:03:44.769 [tx2        ] BIND      binding parameter (4:BIGINT) <- [1]
+08:03:44.769 [tx2        ] BIND      binding parameter (5:BIGINT) <- [0]
+08:03:44.769 [tx2        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+08:03:44.770 [tx2        ] BATCH     Aborting JDBC batch - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+08:03:44.771 [Test worker] EXCEPTION tx2 커밋 (@Version 충돌)
                                      org.springframework.orm.ObjectOptimisticLockingFailureException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?] for entity [lab.optlock.classic.entity.VersionedOrder with id '1']
                                        caused by org.hibernate.StaleObjectStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?] for entity [lab.optlock.classic.entity.VersionedOrder with id '1']
                                          caused by org.hibernate.StaleStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?]
@@ -93,6 +93,6 @@ ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernat
                                      	at org.hibernate.jdbc.Expectation$RowCount.verifyOutcome(Expectation.java:173)
                                      	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.checkRowCounts(BatchImpl.java:472)
                                      	... 28 more
-03:44:01.411 [Test worker] SQL       select vo1_0.id,vo1_0.field_a,vo1_0.field_b,vo1_0.version from lab_classic.classic_order_versioned vo1_0 where vo1_0.id=?
-03:44:01.412 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
-03:44:01.413 [Test worker] NOTE      최종 DB 값: fieldA=tx1-A, fieldB=init-B, version=1
+08:03:44.773 [Test worker] SQL       select vo1_0.id,vo1_0.field_a,vo1_0.field_b,vo1_0.version from lab_classic.classic_order_versioned vo1_0 where vo1_0.id=?
+08:03:44.773 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+08:03:44.775 [Test worker] NOTE      최종 DB 값: fieldA=tx1-A, fieldB=init-B, version=1

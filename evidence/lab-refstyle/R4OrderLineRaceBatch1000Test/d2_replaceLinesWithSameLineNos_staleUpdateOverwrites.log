@@ -6,133 +6,133 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:45:04.132 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
-03:45:04.132 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
-03:45:04.133 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
-03:45:04.134 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
-03:45:04.134 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R4D-0002]
-03:45:04.136 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
-03:45:04.136 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
-03:45:04.136 [Test worker] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
-03:45:04.136 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.136005225Z]
-03:45:04.136 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
-03:45:04.136 [Test worker] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
-03:45:04.136 [Test worker] BIND      binding parameter (4:VARCHAR) <- [M-0001]
-03:45:04.136 [Test worker] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
-03:45:04.136 [Test worker] BIND      binding parameter (6:VARCHAR) <- [seed-receiver]
-03:45:04.136 [Test worker] BIND      binding parameter (7:VARCHAR) <- [PAID]
-03:45:04.136 [Test worker] BIND      binding parameter (8:NUMERIC) <- [2500]
-03:45:04.136 [Test worker] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.136005225Z]
-03:45:04.136 [Test worker] BIND      binding parameter (10:VARCHAR) <- [Test worker]
-03:45:04.136 [Test worker] BIND      binding parameter (11:VARCHAR) <- [R4D-0002]
-03:45:04.136 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
-03:45:04.138 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
-03:45:04.138 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
-03:45:04.139 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
-03:45:04.140 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
-03:45:04.140 [Test worker] BIND      binding parameter (1:BIGINT) <- [2]
-03:45:04.140 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
-03:45:04.141 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
-03:45:04.141 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
-03:45:04.142 [Test worker] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
-03:45:04.142 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.140627665Z]
-03:45:04.142 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
-03:45:04.142 [Test worker] BIND      binding parameter (3:VARCHAR) <- [item 1]
-03:45:04.142 [Test worker] BIND      binding parameter (4:VARCHAR) <- [ITEM-1]
-03:45:04.142 [Test worker] BIND      binding parameter (5:INTEGER) <- [1]
-03:45:04.142 [Test worker] BIND      binding parameter (6:NUMERIC) <- [1000]
-03:45:04.142 [Test worker] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.140627665Z]
-03:45:04.142 [Test worker] BIND      binding parameter (8:VARCHAR) <- [Test worker]
-03:45:04.142 [Test worker] BIND      binding parameter (9:BIGINT) <- [1]
-03:45:04.142 [Test worker] BIND      binding parameter (10:VARCHAR) <- [R4D-0002]
-03:45:04.142 [Test worker] BATCH     Adding to JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
-03:45:04.142 [Test worker] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
-03:45:04.142 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.141482057Z]
-03:45:04.142 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
-03:45:04.142 [Test worker] BIND      binding parameter (3:VARCHAR) <- [item 2]
-03:45:04.142 [Test worker] BIND      binding parameter (4:VARCHAR) <- [ITEM-2]
-03:45:04.142 [Test worker] BIND      binding parameter (5:INTEGER) <- [1]
-03:45:04.142 [Test worker] BIND      binding parameter (6:NUMERIC) <- [1000]
-03:45:04.142 [Test worker] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.141482057Z]
-03:45:04.142 [Test worker] BIND      binding parameter (8:VARCHAR) <- [Test worker]
-03:45:04.142 [Test worker] BIND      binding parameter (9:BIGINT) <- [2]
-03:45:04.142 [Test worker] BIND      binding parameter (10:VARCHAR) <- [R4D-0002]
-03:45:04.142 [Test worker] BATCH     Executing JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
-03:45:04.142 [Test worker] BATCH     Success of batch update unknown: 0
-03:45:04.142 [Test worker] BATCH     Success of batch update unknown: 1
-03:45:04.143 [batch      ] NOTE      BEGIN (isolation=DEFAULT, backend pid=490)
-03:45:04.145 [consumer   ] NOTE      BEGIN (isolation=DEFAULT, backend pid=515)
-03:45:04.146 [batch      ] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
-03:45:04.146 [batch      ] BIND      binding parameter (1:BIGINT) <- [1]
-03:45:04.146 [batch      ] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
-03:45:04.150 [consumer   ] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where sole1_0.order_no=?
-03:45:04.150 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R4D-0002]
-03:45:04.180 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#DELETE]
-03:45:04.180 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#DELETE]
-03:45:04.180 [consumer   ] SQL       delete from lab_ref.sample_order_line where line_no=? and order_no=?
-03:45:04.180 [consumer   ] BIND      binding parameter (1:BIGINT) <- [1]
-03:45:04.180 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
-03:45:04.180 [consumer   ] BATCH     Adding to JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#DELETE]
-03:45:04.180 [consumer   ] SQL       delete from lab_ref.sample_order_line where line_no=? and order_no=?
-03:45:04.180 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
-03:45:04.180 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
-03:45:04.180 [consumer   ] BATCH     Executing JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#DELETE]
-03:45:04.181 [consumer   ] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
-03:45:04.181 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
-03:45:04.181 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
-03:45:04.182 [consumer   ] NOTE      COMMIT 시작
-03:45:04.182 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
-03:45:04.182 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
-03:45:04.182 [consumer   ] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
-03:45:04.182 [consumer   ] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.180343131Z]
-03:45:04.182 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [consumer]
-03:45:04.182 [consumer   ] BIND      binding parameter (3:VARCHAR) <- [new item 1]
-03:45:04.182 [consumer   ] BIND      binding parameter (4:VARCHAR) <- [NEW-ITEM-1]
-03:45:04.182 [consumer   ] BIND      binding parameter (5:INTEGER) <- [20]
-03:45:04.182 [consumer   ] BIND      binding parameter (6:NUMERIC) <- [1000]
-03:45:04.182 [consumer   ] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.180343131Z]
-03:45:04.182 [consumer   ] BIND      binding parameter (8:VARCHAR) <- [consumer]
-03:45:04.182 [consumer   ] BIND      binding parameter (9:BIGINT) <- [1]
-03:45:04.182 [consumer   ] BIND      binding parameter (10:VARCHAR) <- [R4D-0002]
-03:45:04.182 [consumer   ] BATCH     Adding to JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
-03:45:04.182 [consumer   ] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
-03:45:04.182 [consumer   ] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.182331969Z]
-03:45:04.182 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [consumer]
-03:45:04.182 [consumer   ] BIND      binding parameter (3:VARCHAR) <- [new item 2]
-03:45:04.182 [consumer   ] BIND      binding parameter (4:VARCHAR) <- [NEW-ITEM-2]
-03:45:04.182 [consumer   ] BIND      binding parameter (5:INTEGER) <- [20]
-03:45:04.182 [consumer   ] BIND      binding parameter (6:NUMERIC) <- [1000]
-03:45:04.183 [consumer   ] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.182331969Z]
-03:45:04.183 [consumer   ] BIND      binding parameter (8:VARCHAR) <- [consumer]
-03:45:04.183 [consumer   ] BIND      binding parameter (9:BIGINT) <- [2]
-03:45:04.183 [consumer   ] BIND      binding parameter (10:VARCHAR) <- [R4D-0002]
-03:45:04.183 [consumer   ] BATCH     Executing JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
-03:45:04.183 [consumer   ] BATCH     Success of batch update unknown: 0
-03:45:04.183 [consumer   ] BATCH     Success of batch update unknown: 1
-03:45:04.184 [consumer   ] NOTE      COMMIT 완료
-03:45:04.186 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
-03:45:04.186 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
-03:45:04.186 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
-03:45:04.188 [Test worker] NOTE      consumer 통째 교체 커밋 뒤 상품 1: LineRow[itemNo=NEW-ITEM-1, itemName=new item 1, quantity=20, saleAmount=1000.00, createdBy=consumer, updatedBy=consumer]
-03:45:04.188 [batch      ] NOTE      COMMIT 시작
-03:45:04.188 [batch      ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#UPDATE]
-03:45:04.188 [batch      ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#UPDATE]
-03:45:04.188 [batch      ] SQL       update lab_ref.sample_order_line set item_name=?,item_no=?,quantity=?,sale_amount=?,updated_at=?,updated_by=? where line_no=? and order_no=?
-03:45:04.188 [batch      ] BIND      binding parameter (1:VARCHAR) <- [item 1]
-03:45:04.188 [batch      ] BIND      binding parameter (2:VARCHAR) <- [ITEM-1]
-03:45:04.188 [batch      ] BIND      binding parameter (3:INTEGER) <- [9]
-03:45:04.188 [batch      ] BIND      binding parameter (4:NUMERIC) <- [1000.00]
-03:45:04.189 [batch      ] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-04T03:45:04.188761197Z]
-03:45:04.189 [batch      ] BIND      binding parameter (6:VARCHAR) <- [batch]
-03:45:04.189 [batch      ] BIND      binding parameter (7:BIGINT) <- [1]
-03:45:04.189 [batch      ] BIND      binding parameter (8:VARCHAR) <- [R4D-0002]
-03:45:04.189 [batch      ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#UPDATE]
-03:45:04.189 [batch      ] NOTE      COMMIT 완료
-03:45:04.190 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
-03:45:04.190 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
-03:45:04.190 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
-03:45:04.191 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
-03:45:04.191 [Test worker] BIND      binding parameter (1:BIGINT) <- [2]
-03:45:04.191 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
-03:45:04.192 [Test worker] NOTE      최종 상품 1: LineRow[itemNo=ITEM-1, itemName=item 1, quantity=9, saleAmount=1000.00, createdBy=consumer, updatedBy=batch]
-03:45:04.192 [Test worker] NOTE      최종 상품 2: LineRow[itemNo=NEW-ITEM-2, itemName=new item 2, quantity=20, saleAmount=1000.00, createdBy=consumer, updatedBy=consumer]
+08:06:59.845 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+08:06:59.846 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+08:06:59.847 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+08:06:59.848 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+08:06:59.848 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R4D-0002]
+08:06:59.849 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+08:06:59.849 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+08:06:59.849 [Test worker] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
+08:06:59.849 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T08:06:59.849347967Z]
+08:06:59.849 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
+08:06:59.849 [Test worker] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
+08:06:59.849 [Test worker] BIND      binding parameter (4:VARCHAR) <- [M-0001]
+08:06:59.849 [Test worker] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+08:06:59.849 [Test worker] BIND      binding parameter (6:VARCHAR) <- [seed-receiver]
+08:06:59.849 [Test worker] BIND      binding parameter (7:VARCHAR) <- [PAID]
+08:06:59.849 [Test worker] BIND      binding parameter (8:NUMERIC) <- [2500]
+08:06:59.849 [Test worker] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T08:06:59.849347967Z]
+08:06:59.849 [Test worker] BIND      binding parameter (10:VARCHAR) <- [Test worker]
+08:06:59.849 [Test worker] BIND      binding parameter (11:VARCHAR) <- [R4D-0002]
+08:06:59.849 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+08:06:59.851 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
+08:06:59.851 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+08:06:59.851 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
+08:06:59.852 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
+08:06:59.852 [Test worker] BIND      binding parameter (1:BIGINT) <- [2]
+08:06:59.852 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
+08:06:59.854 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
+08:06:59.854 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
+08:06:59.854 [Test worker] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
+08:06:59.854 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T08:06:59.852599456Z]
+08:06:59.854 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
+08:06:59.854 [Test worker] BIND      binding parameter (3:VARCHAR) <- [item 1]
+08:06:59.854 [Test worker] BIND      binding parameter (4:VARCHAR) <- [ITEM-1]
+08:06:59.854 [Test worker] BIND      binding parameter (5:INTEGER) <- [1]
+08:06:59.854 [Test worker] BIND      binding parameter (6:NUMERIC) <- [1000]
+08:06:59.854 [Test worker] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T08:06:59.852599456Z]
+08:06:59.854 [Test worker] BIND      binding parameter (8:VARCHAR) <- [Test worker]
+08:06:59.854 [Test worker] BIND      binding parameter (9:BIGINT) <- [1]
+08:06:59.854 [Test worker] BIND      binding parameter (10:VARCHAR) <- [R4D-0002]
+08:06:59.854 [Test worker] BATCH     Adding to JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
+08:06:59.854 [Test worker] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
+08:06:59.854 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T08:06:59.854022282Z]
+08:06:59.854 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
+08:06:59.854 [Test worker] BIND      binding parameter (3:VARCHAR) <- [item 2]
+08:06:59.854 [Test worker] BIND      binding parameter (4:VARCHAR) <- [ITEM-2]
+08:06:59.854 [Test worker] BIND      binding parameter (5:INTEGER) <- [1]
+08:06:59.854 [Test worker] BIND      binding parameter (6:NUMERIC) <- [1000]
+08:06:59.854 [Test worker] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T08:06:59.854022282Z]
+08:06:59.854 [Test worker] BIND      binding parameter (8:VARCHAR) <- [Test worker]
+08:06:59.854 [Test worker] BIND      binding parameter (9:BIGINT) <- [2]
+08:06:59.854 [Test worker] BIND      binding parameter (10:VARCHAR) <- [R4D-0002]
+08:06:59.854 [Test worker] BATCH     Executing JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
+08:06:59.855 [Test worker] BATCH     Success of batch update unknown: 0
+08:06:59.855 [Test worker] BATCH     Success of batch update unknown: 1
+08:06:59.857 [batch      ] NOTE      BEGIN (isolation=DEFAULT, backend pid=1543)
+08:06:59.858 [consumer   ] NOTE      BEGIN (isolation=DEFAULT, backend pid=1627)
+08:06:59.859 [batch      ] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
+08:06:59.859 [batch      ] BIND      binding parameter (1:BIGINT) <- [1]
+08:06:59.859 [batch      ] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
+08:06:59.864 [consumer   ] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where sole1_0.order_no=?
+08:06:59.864 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R4D-0002]
+08:06:59.881 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#DELETE]
+08:06:59.881 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#DELETE]
+08:06:59.881 [consumer   ] SQL       delete from lab_ref.sample_order_line where line_no=? and order_no=?
+08:06:59.881 [consumer   ] BIND      binding parameter (1:BIGINT) <- [1]
+08:06:59.881 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
+08:06:59.881 [consumer   ] BATCH     Adding to JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#DELETE]
+08:06:59.881 [consumer   ] SQL       delete from lab_ref.sample_order_line where line_no=? and order_no=?
+08:06:59.881 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
+08:06:59.881 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
+08:06:59.882 [consumer   ] BATCH     Executing JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#DELETE]
+08:06:59.883 [consumer   ] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
+08:06:59.883 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
+08:06:59.883 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
+08:06:59.884 [consumer   ] NOTE      COMMIT 시작
+08:06:59.884 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
+08:06:59.884 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
+08:06:59.884 [consumer   ] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
+08:06:59.884 [consumer   ] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T08:06:59.881691243Z]
+08:06:59.884 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [consumer]
+08:06:59.884 [consumer   ] BIND      binding parameter (3:VARCHAR) <- [new item 1]
+08:06:59.884 [consumer   ] BIND      binding parameter (4:VARCHAR) <- [NEW-ITEM-1]
+08:06:59.884 [consumer   ] BIND      binding parameter (5:INTEGER) <- [20]
+08:06:59.884 [consumer   ] BIND      binding parameter (6:NUMERIC) <- [1000]
+08:06:59.884 [consumer   ] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T08:06:59.881691243Z]
+08:06:59.884 [consumer   ] BIND      binding parameter (8:VARCHAR) <- [consumer]
+08:06:59.884 [consumer   ] BIND      binding parameter (9:BIGINT) <- [1]
+08:06:59.884 [consumer   ] BIND      binding parameter (10:VARCHAR) <- [R4D-0002]
+08:06:59.884 [consumer   ] BATCH     Adding to JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
+08:06:59.884 [consumer   ] SQL       insert into lab_ref.sample_order_line (created_at,created_by,item_name,item_no,quantity,sale_amount,updated_at,updated_by,line_no,order_no) values (?,?,?,?,?,?,?,?,?,?)
+08:06:59.884 [consumer   ] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T08:06:59.884093725Z]
+08:06:59.884 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [consumer]
+08:06:59.884 [consumer   ] BIND      binding parameter (3:VARCHAR) <- [new item 2]
+08:06:59.884 [consumer   ] BIND      binding parameter (4:VARCHAR) <- [NEW-ITEM-2]
+08:06:59.884 [consumer   ] BIND      binding parameter (5:INTEGER) <- [20]
+08:06:59.884 [consumer   ] BIND      binding parameter (6:NUMERIC) <- [1000]
+08:06:59.884 [consumer   ] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T08:06:59.884093725Z]
+08:06:59.884 [consumer   ] BIND      binding parameter (8:VARCHAR) <- [consumer]
+08:06:59.884 [consumer   ] BIND      binding parameter (9:BIGINT) <- [2]
+08:06:59.884 [consumer   ] BIND      binding parameter (10:VARCHAR) <- [R4D-0002]
+08:06:59.884 [consumer   ] BATCH     Executing JDBC batch (2 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#INSERT]
+08:06:59.885 [consumer   ] BATCH     Success of batch update unknown: 0
+08:06:59.885 [consumer   ] BATCH     Success of batch update unknown: 1
+08:06:59.885 [consumer   ] NOTE      COMMIT 완료
+08:06:59.887 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
+08:06:59.887 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+08:06:59.887 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
+08:06:59.889 [Test worker] NOTE      consumer 통째 교체 커밋 뒤 상품 1: LineRow[itemNo=NEW-ITEM-1, itemName=new item 1, quantity=20, saleAmount=1000.00, createdBy=consumer, updatedBy=consumer]
+08:06:59.889 [batch      ] NOTE      COMMIT 시작
+08:06:59.890 [batch      ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#UPDATE]
+08:06:59.890 [batch      ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#UPDATE]
+08:06:59.890 [batch      ] SQL       update lab_ref.sample_order_line set item_name=?,item_no=?,quantity=?,sale_amount=?,updated_at=?,updated_by=? where line_no=? and order_no=?
+08:06:59.890 [batch      ] BIND      binding parameter (1:VARCHAR) <- [item 1]
+08:06:59.890 [batch      ] BIND      binding parameter (2:VARCHAR) <- [ITEM-1]
+08:06:59.890 [batch      ] BIND      binding parameter (3:INTEGER) <- [9]
+08:06:59.890 [batch      ] BIND      binding parameter (4:NUMERIC) <- [1000.00]
+08:06:59.890 [batch      ] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-04T08:06:59.890139776Z]
+08:06:59.890 [batch      ] BIND      binding parameter (6:VARCHAR) <- [batch]
+08:06:59.890 [batch      ] BIND      binding parameter (7:BIGINT) <- [1]
+08:06:59.890 [batch      ] BIND      binding parameter (8:VARCHAR) <- [R4D-0002]
+08:06:59.890 [batch      ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorderline.entity.SampleOrderLineEntity#UPDATE]
+08:06:59.891 [batch      ] NOTE      COMMIT 완료
+08:06:59.891 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
+08:06:59.891 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+08:06:59.891 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
+08:06:59.893 [Test worker] SQL       select sole1_0.line_no,sole1_0.order_no,sole1_0.created_at,sole1_0.created_by,sole1_0.item_name,sole1_0.item_no,sole1_0.quantity,sole1_0.sale_amount,sole1_0.updated_at,sole1_0.updated_by from lab_ref.sample_order_line sole1_0 where (sole1_0.line_no,sole1_0.order_no) in ((?,?))
+08:06:59.893 [Test worker] BIND      binding parameter (1:BIGINT) <- [2]
+08:06:59.893 [Test worker] BIND      binding parameter (2:VARCHAR) <- [R4D-0002]
+08:06:59.895 [Test worker] NOTE      최종 상품 1: LineRow[itemNo=ITEM-1, itemName=item 1, quantity=9, saleAmount=1000.00, createdBy=consumer, updatedBy=batch]
+08:06:59.895 [Test worker] NOTE      최종 상품 2: LineRow[itemNo=NEW-ITEM-2, itemName=new item 2, quantity=20, saleAmount=1000.00, createdBy=consumer, updatedBy=consumer]

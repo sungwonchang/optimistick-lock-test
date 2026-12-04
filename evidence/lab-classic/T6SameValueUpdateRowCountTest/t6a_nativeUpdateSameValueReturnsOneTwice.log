@@ -6,16 +6,16 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:44:00.621 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
-03:44:00.622 [Test worker] SQL       delete from lab_classic.classic_order co1_0
-03:44:00.622 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
-03:44:00.622 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:44:00.622 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:44:00.624 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
-03:44:00.699 [tx1        ] SQL       update lab_classic.classic_order set field_a = field_a where id = ?
-03:44:00.699 [tx1        ] BIND      binding parameter (1:BIGINT) <- [17]
-03:44:00.701 [tx1        ] SQL       update lab_classic.classic_order set field_a = field_a where id = ?
-03:44:00.701 [tx1        ] BIND      binding parameter (1:BIGINT) <- [17]
-03:44:00.701 [tx1        ] NOTE      COMMIT 시작
-03:44:00.701 [tx1        ] NOTE      COMMIT 완료
-03:44:00.702 [Test worker] NOTE      네이티브 동일 값 UPDATE 처리 건수: 1회=1, 2회=1
+08:03:43.612 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+08:03:43.613 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+08:03:43.615 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+08:03:43.615 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:43.615 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:43.618 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=725)
+08:03:43.771 [tx1        ] SQL       update lab_classic.classic_order set field_a = field_a where id = ?
+08:03:43.771 [tx1        ] BIND      binding parameter (1:BIGINT) <- [17]
+08:03:43.773 [tx1        ] SQL       update lab_classic.classic_order set field_a = field_a where id = ?
+08:03:43.773 [tx1        ] BIND      binding parameter (1:BIGINT) <- [17]
+08:03:43.774 [tx1        ] NOTE      COMMIT 시작
+08:03:43.775 [tx1        ] NOTE      COMMIT 완료
+08:03:43.775 [Test worker] NOTE      네이티브 동일 값 UPDATE 처리 건수: 1회=1, 2회=1

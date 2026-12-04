@@ -6,37 +6,37 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=20 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:43:56.514 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
-03:43:56.516 [Test worker] SQL       delete from lab_classic.classic_order co1_0
-03:43:56.517 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
-03:43:56.517 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
-03:43:56.517 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:43:56.520 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=270)
-03:43:56.520 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=271)
-03:43:56.521 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:43:56.521 [tx2        ] BIND      binding parameter (1:BIGINT) <- [4]
-03:43:56.522 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
-03:43:56.523 [tx1        ] BIND      binding parameter (1:BIGINT) <- [4]
-03:43:56.524 [tx1        ] SQL       select l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order_line l1_0 where l1_0.order_id=?
-03:43:56.524 [tx1        ] BIND      binding parameter (1:BIGINT) <- [4]
-03:43:56.526 [tx1        ] BATCH     Created JDBC batch (20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
-03:43:56.526 [tx1        ] BATCH     Adding to JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
-03:43:56.526 [tx1        ] SQL       delete from lab_classic.classic_order where id=?
-03:43:56.526 [tx1        ] BIND      binding parameter (1:BIGINT) <- [4]
-03:43:56.526 [tx1        ] BATCH     Executing JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
-03:43:56.531 [tx2        ] NOTE      COMMIT 시작
-03:43:56.532 [tx2        ] BATCH     Created JDBC batch (20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:56.532 [tx2        ] BATCH     Adding to JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:56.532 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
-03:43:56.532 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-after-delete]
-03:43:56.532 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
-03:43:56.532 [tx2        ] BIND      binding parameter (3:BIGINT) <- [4]
-03:43:56.532 [tx2        ] BATCH     Executing JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:56.540 [Test worker] NOTE      tx2 가 tx1(backend 270)의 잠금 해제를 기다리는 중 — pg_blocking_pids 로 확인 (대기 중인 backend: [271])
-03:43:56.540 [tx1        ] NOTE      COMMIT 시작
-03:43:56.541 [tx1        ] NOTE      COMMIT 완료
-03:43:56.541 [tx2        ] BATCH     Aborting JDBC batch - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
-03:43:56.542 [Test worker] EXCEPTION tx2 커밋 (tx1 DELETE 잠금 대기 후)
+08:03:27.620 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+08:03:27.622 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+08:03:27.624 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+08:03:27.624 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+08:03:27.624 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:27.629 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=909)
+08:03:27.630 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=910)
+08:03:27.631 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:27.631 [tx2        ] BIND      binding parameter (1:BIGINT) <- [4]
+08:03:27.633 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+08:03:27.633 [tx1        ] BIND      binding parameter (1:BIGINT) <- [4]
+08:03:27.635 [tx1        ] SQL       select l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order_line l1_0 where l1_0.order_id=?
+08:03:27.635 [tx1        ] BIND      binding parameter (1:BIGINT) <- [4]
+08:03:27.636 [tx1        ] BATCH     Created JDBC batch (20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+08:03:27.636 [tx1        ] BATCH     Adding to JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+08:03:27.636 [tx1        ] SQL       delete from lab_classic.classic_order where id=?
+08:03:27.636 [tx1        ] BIND      binding parameter (1:BIGINT) <- [4]
+08:03:27.637 [tx1        ] BATCH     Executing JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+08:03:27.638 [tx2        ] NOTE      COMMIT 시작
+08:03:27.638 [tx2        ] BATCH     Created JDBC batch (20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:27.638 [tx2        ] BATCH     Adding to JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:27.639 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+08:03:27.639 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-after-delete]
+08:03:27.639 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+08:03:27.639 [tx2        ] BIND      binding parameter (3:BIGINT) <- [4]
+08:03:27.639 [tx2        ] BATCH     Executing JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:27.650 [Test worker] NOTE      tx2 가 tx1(backend 909)의 잠금 해제를 기다리는 중 — pg_blocking_pids 로 확인 (대기 중인 backend: [910])
+08:03:27.650 [tx1        ] NOTE      COMMIT 시작
+08:03:27.652 [tx2        ] BATCH     Aborting JDBC batch - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+08:03:27.652 [tx1        ] NOTE      COMMIT 완료
+08:03:27.654 [Test worker] EXCEPTION tx2 커밋 (tx1 DELETE 잠금 대기 후)
                                      org.springframework.orm.ObjectOptimisticLockingFailureException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '4']
                                        caused by org.hibernate.StaleObjectStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '4']
                                          caused by org.hibernate.StaleStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?]

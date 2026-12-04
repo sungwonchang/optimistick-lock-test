@@ -24,6 +24,7 @@
 1. **모듈을 고른다.**
    - 일반 JPA 형태의 가설 → `lab-classic` (엔티티 · 리포지토리도 여기에 만든다. 테이블은 `lab_classic` 스키마)
    - 참조 방식 서비스를 통한 호출 → `lab-refstyle` (테이블은 `lab_ref` 스키마)
+   - 호출하는 쪽의 트랜잭션 경계(`@Transactional` 메서드 하나에서 조회 → 수정) → `lab-refstyle` 의 `app` 패키지에 앱 서비스 메서드를 더한다
    - 참조 방식에 무언가를 더한 대조군 → `lab-refstyle` 의 `variant.<이름>` 패키지에 층을 새로 만든다
 2. **테스트 도구로 쓴다.** 사용법은 `lab-support/src/testFixtures/java/lab/optlock/testkit/` 의 Javadoc, 견본은 `lab-support/src/test/java/lab/optlock/support/selftest/TestKitSelfTest.java` 다.
    - 클래스는 `@LabTest`. 트랜잭션 둘은 `TxActor` 둘로 만들고 순서는 테스트 스레드가 정한다.

@@ -6,22 +6,22 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-07:41:30.357 [Test worker] SQL       delete from lab_support.probe pe1_0
-07:41:30.468 [Test worker] SQL       select pe1_0.id,pe1_0.note from lab_support.probe pe1_0 where pe1_0.id=?
-07:41:30.474 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
-07:41:30.649 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.support.selftest.ProbeEntity#INSERT]
-07:41:30.650 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.support.selftest.ProbeEntity#INSERT]
-07:41:30.658 [Test worker] SQL       insert into lab_support.probe (note,id) values (?,?)
-07:41:30.658 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init]
-07:41:30.658 [Test worker] BIND      binding parameter (2:BIGINT) <- [1]
-07:41:30.664 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.support.selftest.ProbeEntity#INSERT]
-07:41:30.683 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=17569)
-07:41:30.687 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=17587)
-07:41:30.722 [tx1        ] SQL       select pe1_0.id,pe1_0.note from lab_support.probe pe1_0 where pe1_0.id=? for no key update of pe1_0 nowait
-07:41:30.722 [tx1        ] BIND      binding parameter (1:BIGINT) <- [1]
-07:41:30.728 [tx2        ] SQL       select pe1_0.id,pe1_0.note from lab_support.probe pe1_0 where pe1_0.id=? for no key update of pe1_0 nowait
-07:41:30.729 [tx2        ] BIND      binding parameter (1:BIGINT) <- [1]
-07:41:30.769 [Test worker] EXCEPTION tx2 getForUpdate
+08:08:20.763 [Test worker] SQL       delete from lab_support.probe pe1_0
+08:08:21.046 [Test worker] SQL       select pe1_0.id,pe1_0.note from lab_support.probe pe1_0 where pe1_0.id=?
+08:08:21.069 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+08:08:21.684 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.support.selftest.ProbeEntity#INSERT]
+08:08:21.688 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.support.selftest.ProbeEntity#INSERT]
+08:08:21.703 [Test worker] SQL       insert into lab_support.probe (note,id) values (?,?)
+08:08:21.703 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init]
+08:08:21.703 [Test worker] BIND      binding parameter (2:BIGINT) <- [1]
+08:08:21.719 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.support.selftest.ProbeEntity#INSERT]
+08:08:21.772 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=2030)
+08:08:21.782 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=2070)
+08:08:21.862 [tx1        ] SQL       select pe1_0.id,pe1_0.note from lab_support.probe pe1_0 where pe1_0.id=? for no key update of pe1_0 nowait
+08:08:21.863 [tx1        ] BIND      binding parameter (1:BIGINT) <- [1]
+08:08:21.878 [tx2        ] SQL       select pe1_0.id,pe1_0.note from lab_support.probe pe1_0 where pe1_0.id=? for no key update of pe1_0 nowait
+08:08:21.878 [tx2        ] BIND      binding parameter (1:BIGINT) <- [1]
+08:08:21.979 [Test worker] EXCEPTION tx2 getForUpdate
                                      org.springframework.dao.CannotAcquireLockException: JDBC exception executing SQL [ERROR: could not obtain lock on row in relation "probe"] [select pe1_0.id,pe1_0.note from lab_support.probe pe1_0 where pe1_0.id=? for no key update of pe1_0 nowait]; SQL [select pe1_0.id,pe1_0.note from lab_support.probe pe1_0 where pe1_0.id=? for no key update of pe1_0 nowait]
                                        caused by org.hibernate.exception.LockTimeoutException: JDBC exception executing SQL [ERROR: could not obtain lock on row in relation "probe"] [select pe1_0.id,pe1_0.note from lab_support.probe pe1_0 where pe1_0.id=? for no key update of pe1_0 nowait]
                                          caused by org.postgresql.util.PSQLException: ERROR: could not obtain lock on row in relation "probe" [SQLState=55P03]

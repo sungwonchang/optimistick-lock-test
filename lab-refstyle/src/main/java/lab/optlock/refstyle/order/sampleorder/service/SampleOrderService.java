@@ -4,6 +4,7 @@ import lab.optlock.refstyle.order.sampleorder.mapper.SampleOrderMapper;
 import lab.optlock.refstyle.order.sampleorder.model.SampleOrder;
 import lab.optlock.refstyle.order.sampleorder.model.vo.SampleOrderId;
 import lab.optlock.refstyle.order.sampleorder.repository.SampleOrderRepository;
+import lab.optlock.support.jpa.LockWait;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +39,14 @@ public class SampleOrderService {
     @Transactional
     public SampleOrder getForUpdate(SampleOrderId orderId) {
         return mapper.toModel(repository.getForUpdate(orderId.value()));
+    }
+
+    /**
+     * 행을 잠가서 조회하되 잠금을 기다리는 방식을 고른다. {@link LockWait#WAIT} 이면 다른 트랜잭션이 잠금을 풀 때까지 기다린다.
+     */
+    @Transactional
+    public SampleOrder getForUpdate(SampleOrderId orderId, LockWait lockWait) {
+        return mapper.toModel(repository.getForUpdate(orderId.value(), lockWait));
     }
 
     public List<SampleOrder> getAllByMember(String memberNo) {

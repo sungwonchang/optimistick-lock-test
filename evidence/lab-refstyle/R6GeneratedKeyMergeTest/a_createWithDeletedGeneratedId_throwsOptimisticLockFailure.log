@@ -6,28 +6,28 @@ ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hib
 ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
 ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
 ====================================================================================================
-03:45:06.175 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
-03:45:06.176 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
-03:45:06.177 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
-03:45:06.178 [Test worker] SQL       insert into lab_ref.sample_memo (owner_no,title,updated_at,updated_by) values (?,?,?,?)
-03:45:06.179 [Test worker] BIND      binding parameter (1:VARCHAR) <- [M-0001]
-03:45:06.179 [Test worker] BIND      binding parameter (2:VARCHAR) <- [seed-title]
-03:45:06.179 [Test worker] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T03:45:06.178809427Z]
-03:45:06.179 [Test worker] BIND      binding parameter (4:VARCHAR) <- [Test worker]
-03:45:06.181 [batch      ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
-03:45:06.181 [batch      ] BIND      binding parameter (1:BIGINT) <- [2]
-03:45:06.182 [consumer   ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
-03:45:06.182 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
-03:45:06.183 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
-03:45:06.183 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
-03:45:06.183 [consumer   ] SQL       delete from lab_ref.sample_memo where id=?
-03:45:06.183 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
-03:45:06.183 [consumer   ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
-03:45:06.185 [batch      ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
-03:45:06.185 [batch      ] BIND      binding parameter (1:BIGINT) <- [2]
-03:45:06.186 [batch      ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
-03:45:06.186 [batch      ] BIND      binding parameter (1:BIGINT) <- [2]
-03:45:06.187 [Test worker] EXCEPTION batch memoService.create (지워진 id 를 든 모델)
+08:07:02.504 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+08:07:02.506 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+08:07:02.507 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+08:07:02.509 [Test worker] SQL       insert into lab_ref.sample_memo (owner_no,title,updated_at,updated_by) values (?,?,?,?)
+08:07:02.509 [Test worker] BIND      binding parameter (1:VARCHAR) <- [M-0001]
+08:07:02.509 [Test worker] BIND      binding parameter (2:VARCHAR) <- [seed-title]
+08:07:02.509 [Test worker] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T08:07:02.509199016Z]
+08:07:02.509 [Test worker] BIND      binding parameter (4:VARCHAR) <- [Test worker]
+08:07:02.514 [batch      ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+08:07:02.514 [batch      ] BIND      binding parameter (1:BIGINT) <- [2]
+08:07:02.518 [consumer   ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+08:07:02.518 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
+08:07:02.520 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
+08:07:02.520 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
+08:07:02.520 [consumer   ] SQL       delete from lab_ref.sample_memo where id=?
+08:07:02.520 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
+08:07:02.520 [consumer   ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
+08:07:02.523 [batch      ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+08:07:02.523 [batch      ] BIND      binding parameter (1:BIGINT) <- [2]
+08:07:02.524 [batch      ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+08:07:02.524 [batch      ] BIND      binding parameter (1:BIGINT) <- [2]
+08:07:02.527 [Test worker] EXCEPTION batch memoService.create (지워진 id 를 든 모델)
                                      org.springframework.orm.ObjectOptimisticLockingFailureException: Row was already updated or deleted by another transaction for entity [lab.optlock.refstyle.memo.entity.SampleMemoEntity with id '2']
                                        caused by org.hibernate.StaleObjectStateException: Row was already updated or deleted by another transaction for entity [lab.optlock.refstyle.memo.entity.SampleMemoEntity with id '2']
                                      ---- stack trace ----
@@ -44,7 +44,7 @@ ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernat
                                      	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:166)
                                      	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
                                      	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:219)
-                                     	at jdk.proxy3/jdk.proxy3.$Proxy150.save(Unknown Source)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy152.save(Unknown Source)
                                      	at lab.optlock.refstyle.memo.service.SampleMemoService.create(SampleMemoService.java:31)
                                      	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
                                      	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
@@ -98,4 +98,4 @@ ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernat
                                      	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
                                      	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135)
                                      	... 22 more
-03:45:06.188 [Test worker] SQL       select count(*) from lab_ref.sample_memo sme1_0
+08:07:02.529 [Test worker] SQL       select count(*) from lab_ref.sample_memo sme1_0
