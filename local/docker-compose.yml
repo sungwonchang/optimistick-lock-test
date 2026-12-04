@@ -1,0 +1,80 @@
+---
+# 낙관적 락 검증용 로컬 환경. 저장소 루트에서 실행한다.
+#
+#   DB 만 띄우기      docker compose -f local/docker-compose.yml up -d --wait pgsql
+#   Docker 에서 검증  local/verify-in-docker.sh        (JDK 25 컨테이너가 전체 테스트를 돌린다)
+#   내리기            docker compose -f local/docker-compose.yml --profile verify down -v
+#
+# 인증) 비밀번호를 두지 않는다(trust). 이 DB 는 검증 때만 띄우는 일회용이고 데이터는 메모리(tmpfs)에만 있으며,
+#       포트는 이 PC(127.0.0.1)에만 연다. 저장소에 넣을 자격증명 자체가 없게 하려는 것이다.
+#       공유·원격 DB 에는 이 설정을 쓰지 않는다.
+name: "optlock-lab"
+
+services:
+  ### postgresql 17
+  pgsql:
+    image: docker.io/library/postgres:17.6
+    restart: on-failure
+    environment:
+      POSTGRES_DB: ${LAB_DB_NAME:-optlock}
+      POSTGRES_USER: ${LAB_DB_USER:-optlock}
+      POSTGRES_HOST_AUTH_METHOD: trust
+      TZ: "UTC"
+      PGTZ: "UTC"
+    shm_size: 128mb
+    command: [
+      "postgres",
+      # 서버가 실제로 받은 SQL 과 행 잠금 대기를 서버 로그로 남긴다 (evidence/postgres-server.log 로 떠 둔다).
+      "-c", "log_statement=all",
+      "-c", "log_lock_waits=on",
+      # log_lock_waits 가 찍히는 대기 시간 기준이자 교착 검사 주기. 테스트의 잠금 대기는 수십 ms 로 끝나므로
+      # 그보다 짧게 두어야 "still waiting for … / acquired …" 가 서버 로그에 남는다.
+      "-c", "deadlock_timeout=10ms",
+      "-c", "log_line_prefix=%m [%p] ",
+    ]
+    # 검증용이라 데이터를 남기지 않는다. 컨테이너를 내리면 초기화되고, 올릴 때마다 initdb 스크립트가 다시 돈다.
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - type: bind
+        source: ./initdb
+        target: /docker-entrypoint-initdb.d
+        read_only: true
+    ports:
+      # 5432 는 다른 로컬 DB 가 쓰고 있을 수 있어 피한다.
+      - "127.0.0.1:${LAB_DB_PORT:-15432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks:
+      - default
+
+  ### 테스트 실행기 - JDK 25 컨테이너에서 Gradle 테스트를 돌린다 (profile: verify)
+  verify:
+    profiles: ["verify"]
+    image: docker.io/library/eclipse-temurin:25-jdk
+    depends_on:
+      pgsql:
+        condition: service_healthy
+    working_dir: /workspace
+    environment:
+      LAB_DB_HOST: pgsql
+      LAB_DB_PORT: "5432"
+      LAB_DB_NAME: ${LAB_DB_NAME:-optlock}
+      LAB_DB_USER: ${LAB_DB_USER:-optlock}
+      GRADLE_USER_HOME: /gradle-home
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+      # 의존성 캐시. 호스트(Windows)의 ~/.gradle 과 섞지 않는다.
+      - gradle-home:/gradle-home
+    # 호스트 빌드 산출물(build/, .gradle/)과 섞이지 않게 docker 레인으로 돌린다.
+    command: ["./gradlew", "--no-daemon", "--console=plain", "--project-cache-dir", ".gradle-lane-docker", "-Plab.lane=docker", "test"]
+    networks:
+      - default
+
+volumes:
+  gradle-home:

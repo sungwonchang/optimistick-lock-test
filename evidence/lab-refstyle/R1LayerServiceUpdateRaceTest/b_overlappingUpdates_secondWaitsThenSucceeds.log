@@ -1,0 +1,68 @@
+====================================================================================================
+TEST    lab.optlock.refstyle.R1LayerServiceUpdateRaceTest#b_overlappingUpdates_secondWaitsThenSucceeds
+NAME    R1-b 두 트랜잭션이 겹치면 batch 의 UPDATE 는 consumer 의 커밋을 기다렸다가 예외 없이 성공하고 consumer 의 변경을 덮어쓴다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:44:57.171 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+03:44:57.172 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+03:44:57.172 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+03:44:57.174 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:44:57.174 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R1B-0001]
+03:44:57.175 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+03:44:57.175 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+03:44:57.175 [Test worker] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
+03:44:57.175 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:44:57.174987910Z]
+03:44:57.175 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
+03:44:57.175 [Test worker] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
+03:44:57.175 [Test worker] BIND      binding parameter (4:VARCHAR) <- [M-0001]
+03:44:57.175 [Test worker] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:44:57.175 [Test worker] BIND      binding parameter (6:VARCHAR) <- [seed-receiver]
+03:44:57.175 [Test worker] BIND      binding parameter (7:VARCHAR) <- [PAID]
+03:44:57.175 [Test worker] BIND      binding parameter (8:NUMERIC) <- [2500]
+03:44:57.175 [Test worker] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T03:44:57.174987910Z]
+03:44:57.175 [Test worker] BIND      binding parameter (10:VARCHAR) <- [Test worker]
+03:44:57.175 [Test worker] BIND      binding parameter (11:VARCHAR) <- [R1B-0001]
+03:44:57.175 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+03:44:57.176 [consumer   ] NOTE      BEGIN (isolation=DEFAULT, backend pid=490)
+03:44:57.177 [batch      ] NOTE      BEGIN (isolation=DEFAULT, backend pid=515)
+03:44:57.178 [consumer   ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:44:57.178 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R1B-0001]
+03:44:57.179 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:44:57.179 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R1B-0001]
+03:44:57.181 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:44:57.181 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:44:57.181 [consumer   ] SQL       update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?
+03:44:57.181 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [seed-delivery-memo]
+03:44:57.181 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [M-0001]
+03:44:57.181 [consumer   ] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:44:57.181 [consumer   ] BIND      binding parameter (4:VARCHAR) <- [consumer-receiver]
+03:44:57.181 [consumer   ] BIND      binding parameter (5:VARCHAR) <- [PAID]
+03:44:57.181 [consumer   ] BIND      binding parameter (6:NUMERIC) <- [2500.00]
+03:44:57.182 [consumer   ] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T03:44:57.181345545Z]
+03:44:57.182 [consumer   ] BIND      binding parameter (8:VARCHAR) <- [consumer]
+03:44:57.182 [consumer   ] BIND      binding parameter (9:VARCHAR) <- [R1B-0001]
+03:44:57.182 [consumer   ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:44:57.182 [batch      ] NOTE      COMMIT 시작
+03:44:57.183 [batch      ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:44:57.183 [batch      ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:44:57.183 [batch      ] SQL       update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?
+03:44:57.183 [batch      ] BIND      binding parameter (1:VARCHAR) <- [seed-delivery-memo]
+03:44:57.183 [batch      ] BIND      binding parameter (2:VARCHAR) <- [M-0001]
+03:44:57.183 [batch      ] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:44:57.184 [batch      ] BIND      binding parameter (4:VARCHAR) <- [seed-receiver]
+03:44:57.184 [batch      ] BIND      binding parameter (5:VARCHAR) <- [PREPARING]
+03:44:57.184 [batch      ] BIND      binding parameter (6:NUMERIC) <- [2500.00]
+03:44:57.184 [batch      ] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T03:44:57.183133138Z]
+03:44:57.184 [batch      ] BIND      binding parameter (8:VARCHAR) <- [batch]
+03:44:57.184 [batch      ] BIND      binding parameter (9:VARCHAR) <- [R1B-0001]
+03:44:57.184 [batch      ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:44:57.205 [Test worker] NOTE      batch 가 consumer(backend 490)의 잠금 해제를 기다리는 중 — pg_blocking_pids 로 확인 (대기 중인 backend: [515])
+03:44:57.205 [consumer   ] NOTE      COMMIT 시작
+03:44:57.206 [consumer   ] NOTE      COMMIT 완료
+03:44:57.206 [batch      ] NOTE      COMMIT 완료
+03:44:57.207 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:44:57.207 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R1B-0001]
+03:44:57.208 [Test worker] NOTE      최종 행: OrderRow[status=PREPARING, receiverName=seed-receiver, deliveryMemo=seed-delivery-memo, memberNo=M-0001, createdBy=Test worker, updatedBy=batch]

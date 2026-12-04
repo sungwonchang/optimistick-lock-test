@@ -1,0 +1,155 @@
+====================================================================================================
+TEST    lab.optlock.refstyle.R8RetryAfterStaleTest#orderUpdate_retryAfterRowCountZero_failsOnRead
+NAME    R8(R3-a 재시도) 주문 update 가 0 건 처리로 실패한 뒤 새 트랜잭션에서 같은 update 를 다시 부르면 조회 단계에서 ObjectRetrievalFailureException 이 난다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:45:06.624 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+03:45:06.624 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+03:45:06.625 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+03:45:06.626 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:06.626 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R8O-0001]
+03:45:06.627 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+03:45:06.627 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+03:45:06.627 [Test worker] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
+03:45:06.627 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:06.627028059Z]
+03:45:06.627 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
+03:45:06.627 [Test worker] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
+03:45:06.627 [Test worker] BIND      binding parameter (4:VARCHAR) <- [M-0001]
+03:45:06.627 [Test worker] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:45:06.627 [Test worker] BIND      binding parameter (6:VARCHAR) <- [seed-receiver]
+03:45:06.627 [Test worker] BIND      binding parameter (7:VARCHAR) <- [PAID]
+03:45:06.627 [Test worker] BIND      binding parameter (8:NUMERIC) <- [2500]
+03:45:06.627 [Test worker] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T03:45:06.627028059Z]
+03:45:06.627 [Test worker] BIND      binding parameter (10:VARCHAR) <- [Test worker]
+03:45:06.627 [Test worker] BIND      binding parameter (11:VARCHAR) <- [R8O-0001]
+03:45:06.627 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+03:45:06.628 [batch      ] NOTE      BEGIN (isolation=DEFAULT, backend pid=490)
+03:45:06.629 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:06.629 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R8O-0001]
+03:45:06.631 [consumer   ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:06.631 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R8O-0001]
+03:45:06.632 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#DELETE]
+03:45:06.632 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#DELETE]
+03:45:06.632 [consumer   ] SQL       delete from lab_ref.sample_order where order_no=?
+03:45:06.632 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R8O-0001]
+03:45:06.632 [consumer   ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#DELETE]
+03:45:06.633 [batch      ] NOTE      COMMIT 시작
+03:45:06.634 [batch      ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:45:06.634 [batch      ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:45:06.634 [batch      ] SQL       update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?
+03:45:06.634 [batch      ] BIND      binding parameter (1:VARCHAR) <- [seed-delivery-memo]
+03:45:06.634 [batch      ] BIND      binding parameter (2:VARCHAR) <- [M-0001]
+03:45:06.634 [batch      ] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:45:06.634 [batch      ] BIND      binding parameter (4:VARCHAR) <- [seed-receiver]
+03:45:06.634 [batch      ] BIND      binding parameter (5:VARCHAR) <- [PREPARING]
+03:45:06.634 [batch      ] BIND      binding parameter (6:NUMERIC) <- [2500.00]
+03:45:06.634 [batch      ] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T03:45:06.633930996Z]
+03:45:06.634 [batch      ] BIND      binding parameter (8:VARCHAR) <- [batch]
+03:45:06.634 [batch      ] BIND      binding parameter (9:VARCHAR) <- [R8O-0001]
+03:45:06.634 [batch      ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:45:06.634 [batch      ] BATCH     Aborting JDBC batch - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:45:06.635 [Test worker] EXCEPTION 1 차: batch 커밋
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?] for entity [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity with id 'R8O-0001']
+                                       caused by org.hibernate.StaleObjectStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?] for entity [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity with id 'R8O-0001']
+                                         caused by org.hibernate.StaleStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?]
+                                     ---- stack trace ----
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?] for entity [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity with id 'R8O-0001']
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:202)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:129)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.translateExceptionIfPossible(HibernateExceptionTranslator.java:107)
+                                     	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:223)
+                                     	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:556)
+                                     	at org.springframework.transaction.support.AbstractPlatformTransactionManager.processCommit(AbstractPlatformTransactionManager.java:794)
+                                     	at org.springframework.transaction.support.AbstractPlatformTransactionManager.commit(AbstractPlatformTransactionManager.java:757)
+                                     	at lab.optlock.testkit.TxActor.lambda$startCommit$0(TxActor.java:121)
+                                     	at lab.optlock.testkit.TxActor.lambda$startRun$0(TxActor.java:186)
+                                     	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+                                     	at java.base/java.lang.Thread.run(Thread.java:1474)
+                                     Caused by: org.hibernate.StaleObjectStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?] for entity [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity with id 'R8O-0001']
+                                     	at org.hibernate.persister.entity.mutation.AbstractMutationCoordinator.staleObjectStateException(AbstractMutationCoordinator.java:335)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.lambda$doStaticUpdate$2(UpdateCoordinatorStandard.java:878)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.checkRowCounts(BatchImpl.java:476)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.lambda$performExecution$0(BatchImpl.java:296)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.PreparedStatementGroupSingleTable.forEachStatement(PreparedStatementGroupSingleTable.java:68)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.performExecution(BatchImpl.java:270)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.execute(BatchImpl.java:249)
+                                     	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.executeBatch(JdbcCoordinatorImpl.java:194)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:658)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:505)
+                                     	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:386)
+                                     	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:40)
+                                     	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:138)
+                                     	at org.hibernate.internal.SessionImpl.fireFlush(SessionImpl.java:1472)
+                                     	at org.hibernate.internal.SessionImpl.managedFlush(SessionImpl.java:498)
+                                     	at org.hibernate.internal.SessionImpl.flushBeforeTransactionCompletion(SessionImpl.java:2104)
+                                     	at org.hibernate.internal.SessionImpl.beforeTransactionCompletion(SessionImpl.java:2021)
+                                     	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.beforeTransactionCompletion(JdbcCoordinatorImpl.java:426)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl.beforeCompletionCallback(JdbcResourceLocalTransactionCoordinatorImpl.java:167)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commitNoRollbackOnly(JdbcResourceLocalTransactionCoordinatorImpl.java:252)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commit(JdbcResourceLocalTransactionCoordinatorImpl.java:242)
+                                     	at org.hibernate.engine.transaction.internal.TransactionImpl.commit(TransactionImpl.java:89)
+                                     	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:552)
+                                     	... 8 more
+                                     Caused by: org.hibernate.StaleStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?]
+                                     	at org.hibernate.jdbc.Expectations.checkBatched(Expectations.java:76)
+                                     	at org.hibernate.jdbc.Expectation$RowCount.verifyOutcome(Expectation.java:173)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.checkRowCounts(BatchImpl.java:472)
+                                     	... 28 more
+03:45:06.635 [batch      ] NOTE      BEGIN (isolation=DEFAULT, backend pid=490)
+03:45:06.636 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:06.636 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R8O-0001]
+03:45:06.640 [Test worker] EXCEPTION 2 차(재시도): 새 트랜잭션에서 같은 orderService.update
+                                     org.springframework.orm.ObjectRetrievalFailureException: Object of class [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity] with identifier [R8O-0001]: not found
+                                     ---- stack trace ----
+                                     org.springframework.orm.ObjectRetrievalFailureException: Object of class [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity] with identifier [R8O-0001]: not found
+                                     	at lab.optlock.support.jpa.LabJpaRepository.get(LabJpaRepository.java:35)
+                                     	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+                                     	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+                                     	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker$RepositoryFragmentMethodInvoker.lambda$new$0(RepositoryMethodInvoker.java:277)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.doInvoke(RepositoryMethodInvoker.java:169)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.invoke(RepositoryMethodInvoker.java:158)
+                                     	at org.springframework.data.repository.core.support.RepositoryComposition$RepositoryFragments.invoke(RepositoryComposition.java:545)
+                                     	at org.springframework.data.repository.core.support.RepositoryComposition.invoke(RepositoryComposition.java:290)
+                                     	at org.springframework.data.repository.core.support.RepositoryFactorySupport$ImplementationMethodExecutionInterceptor.invoke(RepositoryFactorySupport.java:690)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.doInvoke(QueryExecutorMethodInterceptor.java:171)
+                                     	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.invoke(QueryExecutorMethodInterceptor.java:146)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.projection.DefaultMethodInvokingMethodInterceptor.invoke(DefaultMethodInvokingMethodInterceptor.java:69)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133)
+                                     	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:166)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:219)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy152.get(Unknown Source)
+                                     	at lab.optlock.refstyle.order.sampleorder.service.SampleOrderService.update(SampleOrderService.java:62)
+                                     	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+                                     	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+                                     	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133)
+                                     	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:738)
+                                     	at lab.optlock.refstyle.order.sampleorder.service.SampleOrderService$$SpringCGLIB$$0.update(<generated>)
+                                     	at lab.optlock.refstyle.R8RetryAfterStaleTest.lambda$orderUpdate_retryAfterRowCountZero_failsOnRead$4(R8RetryAfterStaleTest.java:46)
+                                     	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+                                     	at java.base/java.lang.Thread.run(Thread.java:1474)
+03:45:06.641 [batch      ] NOTE      ROLLBACK 완료
+03:45:06.645 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:06.645 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R8O-0001]

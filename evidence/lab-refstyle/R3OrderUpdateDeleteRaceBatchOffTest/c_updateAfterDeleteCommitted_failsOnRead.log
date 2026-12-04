@@ -1,0 +1,80 @@
+====================================================================================================
+TEST    lab.optlock.refstyle.R3OrderUpdateDeleteRaceBatchOffTest#c_updateAfterDeleteCommitted_failsOnRead
+NAME    R3-c consumer 의 삭제가 커밋된 뒤 batch 가 update 를 부르면 조회 단계에서 ObjectRetrievalFailureException 이 난다(낙관적 락 예외가 아니다)
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:45:03.609 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+03:45:03.610 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+03:45:03.613 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+03:45:03.616 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:03.616 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R3C-0001]
+03:45:03.632 [Test worker] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
+03:45:03.632 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:03.618635029Z]
+03:45:03.632 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
+03:45:03.632 [Test worker] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
+03:45:03.632 [Test worker] BIND      binding parameter (4:VARCHAR) <- [M-0001]
+03:45:03.632 [Test worker] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:45:03.632 [Test worker] BIND      binding parameter (6:VARCHAR) <- [seed-receiver]
+03:45:03.632 [Test worker] BIND      binding parameter (7:VARCHAR) <- [PAID]
+03:45:03.632 [Test worker] BIND      binding parameter (8:NUMERIC) <- [2500]
+03:45:03.632 [Test worker] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T03:45:03.618635029Z]
+03:45:03.632 [Test worker] BIND      binding parameter (10:VARCHAR) <- [Test worker]
+03:45:03.632 [Test worker] BIND      binding parameter (11:VARCHAR) <- [R3C-0001]
+03:45:03.652 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:03.652 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R3C-0001]
+03:45:03.657 [consumer   ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:03.657 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R3C-0001]
+03:45:03.658 [consumer   ] SQL       delete from lab_ref.sample_order where order_no=?
+03:45:03.658 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R3C-0001]
+03:45:03.660 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:03.660 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R3C-0001]
+03:45:03.662 [Test worker] EXCEPTION batch update (이미 지워진 주문)
+                                     org.springframework.orm.ObjectRetrievalFailureException: Object of class [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity] with identifier [R3C-0001]: not found
+                                     ---- stack trace ----
+                                     org.springframework.orm.ObjectRetrievalFailureException: Object of class [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity] with identifier [R3C-0001]: not found
+                                     	at lab.optlock.support.jpa.LabJpaRepository.get(LabJpaRepository.java:35)
+                                     	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+                                     	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+                                     	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker$RepositoryFragmentMethodInvoker.lambda$new$0(RepositoryMethodInvoker.java:277)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.doInvoke(RepositoryMethodInvoker.java:169)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.invoke(RepositoryMethodInvoker.java:158)
+                                     	at org.springframework.data.repository.core.support.RepositoryComposition$RepositoryFragments.invoke(RepositoryComposition.java:545)
+                                     	at org.springframework.data.repository.core.support.RepositoryComposition.invoke(RepositoryComposition.java:290)
+                                     	at org.springframework.data.repository.core.support.RepositoryFactorySupport$ImplementationMethodExecutionInterceptor.invoke(RepositoryFactorySupport.java:690)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.doInvoke(QueryExecutorMethodInterceptor.java:171)
+                                     	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.invoke(QueryExecutorMethodInterceptor.java:146)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.projection.DefaultMethodInvokingMethodInterceptor.invoke(DefaultMethodInvokingMethodInterceptor.java:69)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133)
+                                     	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:166)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:219)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy152.get(Unknown Source)
+                                     	at lab.optlock.refstyle.order.sampleorder.service.SampleOrderService.update(SampleOrderService.java:62)
+                                     	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+                                     	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+                                     	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133)
+                                     	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:738)
+                                     	at lab.optlock.refstyle.order.sampleorder.service.SampleOrderService$$SpringCGLIB$$0.update(<generated>)
+                                     	at lab.optlock.refstyle.R3OrderUpdateDeleteRaceScenarios.lambda$c_updateAfterDeleteCommitted_failsOnRead$3(R3OrderUpdateDeleteRaceScenarios.java:82)
+                                     	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+                                     	at java.base/java.lang.Thread.run(Thread.java:1474)

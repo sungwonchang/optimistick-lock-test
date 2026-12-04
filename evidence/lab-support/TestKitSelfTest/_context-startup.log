@@ -1,0 +1,11 @@
+====================================================================================================
+스프링 컨텍스트 기동 중 나간 SQL (테이블 생성 DDL 포함)
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+07:41:26.013 [Test worker] BATCH     HHH100501: Automatic JDBC statement batching enabled (maximum batch size 1000)
+07:41:26.013 [Test worker] BATCH     Using standard JDBC batch builder
+07:41:26.167 [Test worker] SQL       set client_min_messages = WARNING
+07:41:26.478 [Test worker] SQL       drop table if exists lab_support.probe cascade
+07:41:26.504 [Test worker] SQL       create table lab_support.probe (id bigint not null, note varchar(255), primary key (id))

@@ -1,0 +1,129 @@
+====================================================================================================
+TEST    lab.optlock.refstyle.R7RepeatableReadTest#repeatableRead_concurrentUpdate_serializationFailure
+NAME    R7 batch 가 REPEATABLE READ 로 주문을 먼저 읽은 뒤 consumer 가 같은 행을 고쳐 커밋하면 batch 커밋의 UPDATE 가 직렬화 실패(40001)로 막히고 consumer 의 변경이 남는다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:45:06.462 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+03:45:06.462 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+03:45:06.462 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+03:45:06.464 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:06.464 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R7-0001]
+03:45:06.465 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+03:45:06.465 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+03:45:06.465 [Test worker] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
+03:45:06.465 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:06.465016199Z]
+03:45:06.465 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
+03:45:06.465 [Test worker] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
+03:45:06.465 [Test worker] BIND      binding parameter (4:VARCHAR) <- [M-0001]
+03:45:06.465 [Test worker] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:45:06.465 [Test worker] BIND      binding parameter (6:VARCHAR) <- [seed-receiver]
+03:45:06.465 [Test worker] BIND      binding parameter (7:VARCHAR) <- [PAID]
+03:45:06.465 [Test worker] BIND      binding parameter (8:NUMERIC) <- [2500]
+03:45:06.465 [Test worker] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T03:45:06.465016199Z]
+03:45:06.465 [Test worker] BIND      binding parameter (10:VARCHAR) <- [Test worker]
+03:45:06.465 [Test worker] BIND      binding parameter (11:VARCHAR) <- [R7-0001]
+03:45:06.465 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#INSERT]
+03:45:06.467 [batch      ] NOTE      BEGIN (isolation=REPEATABLE_READ, backend pid=490)
+03:45:06.468 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:06.468 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R7-0001]
+03:45:06.470 [consumer   ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:06.470 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R7-0001]
+03:45:06.471 [consumer   ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:06.471 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R7-0001]
+03:45:06.471 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:45:06.471 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:45:06.471 [consumer   ] SQL       update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?
+03:45:06.471 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [seed-delivery-memo]
+03:45:06.471 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [M-0001]
+03:45:06.471 [consumer   ] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:45:06.471 [consumer   ] BIND      binding parameter (4:VARCHAR) <- [consumer-receiver]
+03:45:06.471 [consumer   ] BIND      binding parameter (5:VARCHAR) <- [PAID]
+03:45:06.471 [consumer   ] BIND      binding parameter (6:NUMERIC) <- [2500.00]
+03:45:06.471 [consumer   ] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T03:45:06.471728611Z]
+03:45:06.471 [consumer   ] BIND      binding parameter (8:VARCHAR) <- [consumer]
+03:45:06.471 [consumer   ] BIND      binding parameter (9:VARCHAR) <- [R7-0001]
+03:45:06.471 [consumer   ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:45:06.472 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:06.472 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R7-0001]
+03:45:06.473 [Test worker] NOTE      consumer update 커밋 뒤 행: OrderRow[status=PAID, receiverName=consumer-receiver, deliveryMemo=seed-delivery-memo, memberNo=M-0001, createdBy=Test worker, updatedBy=consumer]
+03:45:06.474 [batch      ] NOTE      COMMIT 시작
+03:45:06.474 [batch      ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:45:06.474 [batch      ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:45:06.474 [batch      ] SQL       update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?
+03:45:06.474 [batch      ] BIND      binding parameter (1:VARCHAR) <- [seed-delivery-memo]
+03:45:06.474 [batch      ] BIND      binding parameter (2:VARCHAR) <- [M-0001]
+03:45:06.474 [batch      ] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:45:06.474 [batch      ] BIND      binding parameter (4:VARCHAR) <- [seed-receiver]
+03:45:06.474 [batch      ] BIND      binding parameter (5:VARCHAR) <- [PREPARING]
+03:45:06.474 [batch      ] BIND      binding parameter (6:NUMERIC) <- [2500.00]
+03:45:06.474 [batch      ] BIND      binding parameter (7:TIMESTAMP_UTC) <- [2026-12-04T03:45:06.474494799Z]
+03:45:06.474 [batch      ] BIND      binding parameter (8:VARCHAR) <- [batch]
+03:45:06.474 [batch      ] BIND      binding parameter (9:VARCHAR) <- [R7-0001]
+03:45:06.474 [batch      ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:45:06.475 [batch      ] BATCH     Aborting JDBC batch - [lab.optlock.refstyle.order.sampleorder.entity.SampleOrderEntity#UPDATE]
+03:45:06.476 [Test worker] EXCEPTION batch 커밋 (REPEATABLE READ, 스냅샷 이후 고쳐진 행을 UPDATE)
+                                     org.springframework.dao.CannotAcquireLockException: could not execute batch [Batch entry 0 update lab_ref.sample_order set delivery_memo=('seed-delivery-memo'),member_no=('M-0001'),ordered_at=('2026-12-01 00:00:00+00'),receiver_name=('seed-receiver'),status_code=('PREPARING'),total_pay_amount=('2500.00'::numeric),updated_at=('2026-12-04 03:45:06.474495+00'),updated_by=('batch') where order_no=('R7-0001') was aborted: ERROR: could not serialize access due to concurrent update  Call getNextException to see other errors in the batch.] [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?]; SQL [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?]
+                                       caused by org.hibernate.exception.LockAcquisitionException: could not execute batch [Batch entry 0 update lab_ref.sample_order set delivery_memo=('seed-delivery-memo'),member_no=('M-0001'),ordered_at=('2026-12-01 00:00:00+00'),receiver_name=('seed-receiver'),status_code=('PREPARING'),total_pay_amount=('2500.00'::numeric),updated_at=('2026-12-04 03:45:06.474495+00'),updated_by=('batch') where order_no=('R7-0001') was aborted: ERROR: could not serialize access due to concurrent update  Call getNextException to see other errors in the batch.] [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?]
+                                         caused by java.sql.BatchUpdateException: Batch entry 0 update lab_ref.sample_order set delivery_memo=('seed-delivery-memo'),member_no=('M-0001'),ordered_at=('2026-12-01 00:00:00+00'),receiver_name=('seed-receiver'),status_code=('PREPARING'),total_pay_amount=('2500.00'::numeric),updated_at=('2026-12-04 03:45:06.474495+00'),updated_by=('batch') where order_no=('R7-0001') was aborted: ERROR: could not serialize access due to concurrent update  Call getNextException to see other errors in the batch. [SQLState=40001]
+                                           caused by org.postgresql.util.PSQLException: ERROR: could not serialize access due to concurrent update [SQLState=40001]
+                                     ---- stack trace ----
+                                     org.springframework.dao.CannotAcquireLockException: could not execute batch [Batch entry 0 update lab_ref.sample_order set delivery_memo=('seed-delivery-memo'),member_no=('M-0001'),ordered_at=('2026-12-01 00:00:00+00'),receiver_name=('seed-receiver'),status_code=('PREPARING'),total_pay_amount=('2500.00'::numeric),updated_at=('2026-12-04 03:45:06.474495+00'),updated_by=('batch') where order_no=('R7-0001') was aborted: ERROR: could not serialize access due to concurrent update  Call getNextException to see other errors in the batch.] [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?]; SQL [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?]
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:160)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:129)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.translateExceptionIfPossible(HibernateExceptionTranslator.java:107)
+                                     	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:223)
+                                     	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:556)
+                                     	at org.springframework.transaction.support.AbstractPlatformTransactionManager.processCommit(AbstractPlatformTransactionManager.java:794)
+                                     	at org.springframework.transaction.support.AbstractPlatformTransactionManager.commit(AbstractPlatformTransactionManager.java:757)
+                                     	at lab.optlock.testkit.TxActor.lambda$startCommit$0(TxActor.java:121)
+                                     	at lab.optlock.testkit.TxActor.lambda$startRun$0(TxActor.java:186)
+                                     	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+                                     	at java.base/java.lang.Thread.run(Thread.java:1474)
+                                     Caused by: org.hibernate.exception.LockAcquisitionException: could not execute batch [Batch entry 0 update lab_ref.sample_order set delivery_memo=('seed-delivery-memo'),member_no=('M-0001'),ordered_at=('2026-12-01 00:00:00+00'),receiver_name=('seed-receiver'),status_code=('PREPARING'),total_pay_amount=('2500.00'::numeric),updated_at=('2026-12-04 03:45:06.474495+00'),updated_by=('batch') where order_no=('R7-0001') was aborted: ERROR: could not serialize access due to concurrent update  Call getNextException to see other errors in the batch.] [update lab_ref.sample_order set delivery_memo=?,member_no=?,ordered_at=?,receiver_name=?,status_code=?,total_pay_amount=?,updated_at=?,updated_by=? where order_no=?]
+                                     	at org.hibernate.exception.internal.SQLStateConversionDelegate.convert(SQLStateConversionDelegate.java:52)
+                                     	at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:34)
+                                     	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:115)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.lambda$performExecution$0(BatchImpl.java:309)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.PreparedStatementGroupSingleTable.forEachStatement(PreparedStatementGroupSingleTable.java:68)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.performExecution(BatchImpl.java:270)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.execute(BatchImpl.java:249)
+                                     	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.executeBatch(JdbcCoordinatorImpl.java:194)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:658)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:505)
+                                     	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:386)
+                                     	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:40)
+                                     	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:138)
+                                     	at org.hibernate.internal.SessionImpl.fireFlush(SessionImpl.java:1472)
+                                     	at org.hibernate.internal.SessionImpl.managedFlush(SessionImpl.java:498)
+                                     	at org.hibernate.internal.SessionImpl.flushBeforeTransactionCompletion(SessionImpl.java:2104)
+                                     	at org.hibernate.internal.SessionImpl.beforeTransactionCompletion(SessionImpl.java:2021)
+                                     	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.beforeTransactionCompletion(JdbcCoordinatorImpl.java:426)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl.beforeCompletionCallback(JdbcResourceLocalTransactionCoordinatorImpl.java:167)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commitNoRollbackOnly(JdbcResourceLocalTransactionCoordinatorImpl.java:252)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commit(JdbcResourceLocalTransactionCoordinatorImpl.java:242)
+                                     	at org.hibernate.engine.transaction.internal.TransactionImpl.commit(TransactionImpl.java:89)
+                                     	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:552)
+                                     	... 8 more
+                                     Caused by: java.sql.BatchUpdateException: Batch entry 0 update lab_ref.sample_order set delivery_memo=('seed-delivery-memo'),member_no=('M-0001'),ordered_at=('2026-12-01 00:00:00+00'),receiver_name=('seed-receiver'),status_code=('PREPARING'),total_pay_amount=('2500.00'::numeric),updated_at=('2026-12-04 03:45:06.474495+00'),updated_by=('batch') where order_no=('R7-0001') was aborted: ERROR: could not serialize access due to concurrent update  Call getNextException to see other errors in the batch.
+                                     	at org.postgresql.jdbc.BatchResultHandler.handleError(BatchResultHandler.java:167)
+                                     	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2657)
+                                     	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:702)
+                                     	at org.postgresql.jdbc.PgStatement.internalExecuteBatch(PgStatement.java:940)
+                                     	at org.postgresql.jdbc.PgStatement.executeBatch(PgStatement.java:964)
+                                     	at org.postgresql.jdbc.PgPreparedStatement.executeBatch(PgPreparedStatement.java:1779)
+                                     	at com.zaxxer.hikari.pool.ProxyStatement.executeBatch(ProxyStatement.java:128)
+                                     	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeBatch(HikariProxyPreparedStatement.java)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.lambda$performExecution$0(BatchImpl.java:282)
+                                     	... 27 more
+                                     Caused by: org.postgresql.util.PSQLException: ERROR: could not serialize access due to concurrent update
+                                     	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2993)
+                                     	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2656)
+                                     	... 34 more
+03:45:06.477 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:06.477 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R7-0001]
+03:45:06.478 [Test worker] NOTE      최종 행: OrderRow[status=PAID, receiverName=consumer-receiver, deliveryMemo=seed-delivery-memo, memberNo=M-0001, createdBy=Test worker, updatedBy=consumer]

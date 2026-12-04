@@ -1,0 +1,172 @@
+====================================================================================================
+TEST    lab.optlock.classic.T9VersionControlComparisonTest#t9b_compareVersionConflictAndVersionlessDeletedRowException
+NAME    T9-b: @Version 충돌과 @Version 없는 삭제 행 수정(T2-a)은 예외 클래스 체인과 메시지 틀이 완전히 같고, Hibernate 7.4 에서는 메시지에 포함된 SQL 의 WHERE 절만 다르다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:44:01.429 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+03:44:01.430 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+03:44:01.430 [Test worker] SQL       delete from lab_classic.classic_order_versioned vo1_0
+03:44:01.431 [Test worker] SQL       insert into lab_classic.classic_order_versioned (field_a,field_b,version) values (?,?,?)
+03:44:01.431 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:44:01.431 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:44:01.431 [Test worker] BIND      binding parameter (3:BIGINT) <- [0]
+03:44:01.432 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+03:44:01.433 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:44:01.433 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:44:01.435 [tx1-ver    ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
+03:44:01.436 [tx2-ver    ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
+03:44:01.436 [tx1-ver    ] SQL       select vo1_0.id,vo1_0.field_a,vo1_0.field_b,vo1_0.version from lab_classic.classic_order_versioned vo1_0 where vo1_0.id=?
+03:44:01.436 [tx1-ver    ] BIND      binding parameter (1:BIGINT) <- [2]
+03:44:01.438 [tx2-ver    ] SQL       select vo1_0.id,vo1_0.field_a,vo1_0.field_b,vo1_0.version from lab_classic.classic_order_versioned vo1_0 where vo1_0.id=?
+03:44:01.438 [tx2-ver    ] BIND      binding parameter (1:BIGINT) <- [2]
+03:44:01.439 [tx1-ver    ] NOTE      COMMIT 시작
+03:44:01.439 [tx1-ver    ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+03:44:01.439 [tx1-ver    ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+03:44:01.439 [tx1-ver    ] SQL       update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?
+03:44:01.439 [tx1-ver    ] BIND      binding parameter (1:VARCHAR) <- [tx1-A]
+03:44:01.439 [tx1-ver    ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:44:01.439 [tx1-ver    ] BIND      binding parameter (3:BIGINT) <- [1]
+03:44:01.439 [tx1-ver    ] BIND      binding parameter (4:BIGINT) <- [2]
+03:44:01.439 [tx1-ver    ] BIND      binding parameter (5:BIGINT) <- [0]
+03:44:01.439 [tx1-ver    ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+03:44:01.440 [tx1-ver    ] NOTE      COMMIT 완료
+03:44:01.441 [tx2-ver    ] NOTE      COMMIT 시작
+03:44:01.441 [tx2-ver    ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+03:44:01.441 [tx2-ver    ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+03:44:01.441 [tx2-ver    ] SQL       update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?
+03:44:01.441 [tx2-ver    ] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:44:01.441 [tx2-ver    ] BIND      binding parameter (2:VARCHAR) <- [tx2-B]
+03:44:01.441 [tx2-ver    ] BIND      binding parameter (3:BIGINT) <- [1]
+03:44:01.441 [tx2-ver    ] BIND      binding parameter (4:BIGINT) <- [2]
+03:44:01.441 [tx2-ver    ] BIND      binding parameter (5:BIGINT) <- [0]
+03:44:01.441 [tx2-ver    ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+03:44:01.442 [tx2-ver    ] BATCH     Aborting JDBC batch - [lab.optlock.classic.entity.VersionedOrder#UPDATE]
+03:44:01.442 [Test worker] EXCEPTION 버전 충돌 (@Version)
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?] for entity [lab.optlock.classic.entity.VersionedOrder with id '2']
+                                       caused by org.hibernate.StaleObjectStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?] for entity [lab.optlock.classic.entity.VersionedOrder with id '2']
+                                         caused by org.hibernate.StaleStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?]
+                                     ---- stack trace ----
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?] for entity [lab.optlock.classic.entity.VersionedOrder with id '2']
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:202)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:129)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.translateExceptionIfPossible(HibernateExceptionTranslator.java:107)
+                                     	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:223)
+                                     	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:556)
+                                     	at org.springframework.transaction.support.AbstractPlatformTransactionManager.processCommit(AbstractPlatformTransactionManager.java:794)
+                                     	at org.springframework.transaction.support.AbstractPlatformTransactionManager.commit(AbstractPlatformTransactionManager.java:757)
+                                     	at lab.optlock.testkit.TxActor.lambda$startCommit$0(TxActor.java:121)
+                                     	at lab.optlock.testkit.TxActor.lambda$startRun$0(TxActor.java:186)
+                                     	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+                                     	at java.base/java.lang.Thread.run(Thread.java:1474)
+                                     Caused by: org.hibernate.StaleObjectStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?] for entity [lab.optlock.classic.entity.VersionedOrder with id '2']
+                                     	at org.hibernate.persister.entity.mutation.AbstractMutationCoordinator.staleObjectStateException(AbstractMutationCoordinator.java:335)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.lambda$doStaticUpdate$2(UpdateCoordinatorStandard.java:878)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.checkRowCounts(BatchImpl.java:476)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.lambda$performExecution$0(BatchImpl.java:296)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.PreparedStatementGroupSingleTable.forEachStatement(PreparedStatementGroupSingleTable.java:68)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.performExecution(BatchImpl.java:270)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.execute(BatchImpl.java:249)
+                                     	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.executeBatch(JdbcCoordinatorImpl.java:194)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:658)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:505)
+                                     	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:386)
+                                     	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:40)
+                                     	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:138)
+                                     	at org.hibernate.internal.SessionImpl.fireFlush(SessionImpl.java:1472)
+                                     	at org.hibernate.internal.SessionImpl.managedFlush(SessionImpl.java:498)
+                                     	at org.hibernate.internal.SessionImpl.flushBeforeTransactionCompletion(SessionImpl.java:2104)
+                                     	at org.hibernate.internal.SessionImpl.beforeTransactionCompletion(SessionImpl.java:2021)
+                                     	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.beforeTransactionCompletion(JdbcCoordinatorImpl.java:426)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl.beforeCompletionCallback(JdbcResourceLocalTransactionCoordinatorImpl.java:167)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commitNoRollbackOnly(JdbcResourceLocalTransactionCoordinatorImpl.java:252)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commit(JdbcResourceLocalTransactionCoordinatorImpl.java:242)
+                                     	at org.hibernate.engine.transaction.internal.TransactionImpl.commit(TransactionImpl.java:89)
+                                     	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:552)
+                                     	... 8 more
+                                     Caused by: org.hibernate.StaleStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?]
+                                     	at org.hibernate.jdbc.Expectations.checkBatched(Expectations.java:76)
+                                     	at org.hibernate.jdbc.Expectation$RowCount.verifyOutcome(Expectation.java:173)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.checkRowCounts(BatchImpl.java:472)
+                                     	... 28 more
+03:44:01.443 [tx1-del    ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
+03:44:01.444 [tx2-del    ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
+03:44:01.444 [tx2-del    ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:44:01.444 [tx2-del    ] BIND      binding parameter (1:BIGINT) <- [21]
+03:44:01.446 [tx1-del    ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:44:01.446 [tx1-del    ] BIND      binding parameter (1:BIGINT) <- [21]
+03:44:01.447 [tx1-del    ] SQL       select l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order_line l1_0 where l1_0.order_id=?
+03:44:01.447 [tx1-del    ] BIND      binding parameter (1:BIGINT) <- [21]
+03:44:01.447 [tx1-del    ] NOTE      COMMIT 시작
+03:44:01.447 [tx1-del    ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+03:44:01.447 [tx1-del    ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+03:44:01.447 [tx1-del    ] SQL       delete from lab_classic.classic_order where id=?
+03:44:01.448 [tx1-del    ] BIND      binding parameter (1:BIGINT) <- [21]
+03:44:01.448 [tx1-del    ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+03:44:01.448 [tx1-del    ] NOTE      COMMIT 완료
+03:44:01.449 [tx2-del    ] NOTE      COMMIT 시작
+03:44:01.449 [tx2-del    ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:44:01.449 [tx2-del    ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:44:01.449 [tx2-del    ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+03:44:01.449 [tx2-del    ] BIND      binding parameter (1:VARCHAR) <- [tx2-after-delete]
+03:44:01.449 [tx2-del    ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:44:01.449 [tx2-del    ] BIND      binding parameter (3:BIGINT) <- [21]
+03:44:01.449 [tx2-del    ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:44:01.450 [tx2-del    ] BATCH     Aborting JDBC batch - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:44:01.451 [Test worker] EXCEPTION 삭제 행 수정 (@Version 없음)
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '21']
+                                       caused by org.hibernate.StaleObjectStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '21']
+                                         caused by org.hibernate.StaleStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?]
+                                     ---- stack trace ----
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '21']
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:202)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:129)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.translateExceptionIfPossible(HibernateExceptionTranslator.java:107)
+                                     	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:223)
+                                     	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:556)
+                                     	at org.springframework.transaction.support.AbstractPlatformTransactionManager.processCommit(AbstractPlatformTransactionManager.java:794)
+                                     	at org.springframework.transaction.support.AbstractPlatformTransactionManager.commit(AbstractPlatformTransactionManager.java:757)
+                                     	at lab.optlock.testkit.TxActor.lambda$startCommit$0(TxActor.java:121)
+                                     	at lab.optlock.testkit.TxActor.lambda$startRun$0(TxActor.java:186)
+                                     	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+                                     	at java.base/java.lang.Thread.run(Thread.java:1474)
+                                     Caused by: org.hibernate.StaleObjectStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '21']
+                                     	at org.hibernate.persister.entity.mutation.AbstractMutationCoordinator.staleObjectStateException(AbstractMutationCoordinator.java:335)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.lambda$doStaticUpdate$2(UpdateCoordinatorStandard.java:878)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.checkRowCounts(BatchImpl.java:476)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.lambda$performExecution$0(BatchImpl.java:296)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.PreparedStatementGroupSingleTable.forEachStatement(PreparedStatementGroupSingleTable.java:68)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.performExecution(BatchImpl.java:270)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.execute(BatchImpl.java:249)
+                                     	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.executeBatch(JdbcCoordinatorImpl.java:194)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:658)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:505)
+                                     	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:386)
+                                     	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:40)
+                                     	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:138)
+                                     	at org.hibernate.internal.SessionImpl.fireFlush(SessionImpl.java:1472)
+                                     	at org.hibernate.internal.SessionImpl.managedFlush(SessionImpl.java:498)
+                                     	at org.hibernate.internal.SessionImpl.flushBeforeTransactionCompletion(SessionImpl.java:2104)
+                                     	at org.hibernate.internal.SessionImpl.beforeTransactionCompletion(SessionImpl.java:2021)
+                                     	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.beforeTransactionCompletion(JdbcCoordinatorImpl.java:426)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl.beforeCompletionCallback(JdbcResourceLocalTransactionCoordinatorImpl.java:167)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commitNoRollbackOnly(JdbcResourceLocalTransactionCoordinatorImpl.java:252)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commit(JdbcResourceLocalTransactionCoordinatorImpl.java:242)
+                                     	at org.hibernate.engine.transaction.internal.TransactionImpl.commit(TransactionImpl.java:89)
+                                     	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:552)
+                                     	... 8 more
+                                     Caused by: org.hibernate.StaleStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?]
+                                     	at org.hibernate.jdbc.Expectations.checkBatched(Expectations.java:76)
+                                     	at org.hibernate.jdbc.Expectation$RowCount.verifyOutcome(Expectation.java:173)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.checkRowCounts(BatchImpl.java:472)
+                                     	... 28 more
+03:44:01.451 [Test worker] NOTE      비교 [예외 체인] @Version=[org.springframework.orm.ObjectOptimisticLockingFailureException, org.hibernate.StaleObjectStateException, org.hibernate.StaleStateException] | @Version없음=[org.springframework.orm.ObjectOptimisticLockingFailureException, org.hibernate.StaleObjectStateException, org.hibernate.StaleStateException]
+03:44:01.451 [Test worker] NOTE      비교 [원본 메시지] @Version=Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order_versioned set field_a=?,field_b=?,version=? where id=? and version=?] for entity [lab.optlock.classic.entity.VersionedOrder with id '2']
+03:44:01.451 [Test worker] NOTE      비교 [원본 메시지] @Version없음=Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '21']
+03:44:01.451 [Test worker] NOTE      비교 [SQL·엔티티 치환 서식] @Version=Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [<SQL>] for entity [<ENTITY>] | @Version없음=Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [<SQL>] for entity [<ENTITY>]

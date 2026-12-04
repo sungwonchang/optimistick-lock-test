@@ -1,0 +1,6 @@
+# 컨테이너(Linux)에서도 그대로 실행되도록 작업 트리를 LF 로 고정한다.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.jar binary
+*.pptx binary

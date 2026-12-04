@@ -1,0 +1,15 @@
+# Gradle
+.gradle/
+.gradle-lane-*/
+build/
+build-lane-*/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Office 가 파일을 열어 둔 동안 만드는 잠금 파일
+~$*
+
+# IDE
+.idea/
+*.iml
+out/
+.vscode/

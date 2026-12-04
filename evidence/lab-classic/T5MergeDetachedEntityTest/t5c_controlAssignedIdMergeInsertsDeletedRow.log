@@ -1,0 +1,49 @@
+====================================================================================================
+TEST    lab.optlock.classic.T5MergeDetachedEntityTest#t5c_controlAssignedIdMergeInsertsDeletedRow
+NAME    T5-c: 대조군 — 키를 직접 넣는(생성형 아님) 엔티티는 삭제된 뒤 detached 인스턴스를 save() 하면 SELECT 후 INSERT 로 정상 저장된다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:44:00.538 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+03:44:00.539 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+03:44:00.539 [Test worker] SQL       delete from lab_classic.classic_order_assigned_id aio1_0
+03:44:00.540 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+03:44:00.540 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:44:00.540 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:44:00.540 [Test worker] SQL       select aio1_0.id,aio1_0.field_a,aio1_0.field_b from lab_classic.classic_order_assigned_id aio1_0 where aio1_0.id=?
+03:44:00.540 [Test worker] BIND      binding parameter (1:BIGINT) <- [100]
+03:44:00.541 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
+03:44:00.541 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
+03:44:00.541 [Test worker] SQL       insert into lab_classic.classic_order_assigned_id (field_a,field_b,id) values (?,?,?)
+03:44:00.541 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:44:00.541 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:44:00.541 [Test worker] BIND      binding parameter (3:BIGINT) <- [100]
+03:44:00.541 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
+03:44:00.543 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
+03:44:00.543 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
+03:44:00.544 [tx1        ] SQL       select aio1_0.id,aio1_0.field_a,aio1_0.field_b from lab_classic.classic_order_assigned_id aio1_0 where aio1_0.id=?
+03:44:00.544 [tx1        ] BIND      binding parameter (1:BIGINT) <- [100]
+03:44:00.545 [tx1        ] NOTE      COMMIT 시작
+03:44:00.545 [tx1        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.AssignedIdOrder#DELETE]
+03:44:00.545 [tx1        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.AssignedIdOrder#DELETE]
+03:44:00.545 [tx1        ] SQL       delete from lab_classic.classic_order_assigned_id where id=?
+03:44:00.545 [tx1        ] BIND      binding parameter (1:BIGINT) <- [100]
+03:44:00.545 [tx1        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.AssignedIdOrder#DELETE]
+03:44:00.546 [tx1        ] NOTE      COMMIT 완료
+03:44:00.546 [tx2        ] SQL       select aio1_0.id,aio1_0.field_a,aio1_0.field_b from lab_classic.classic_order_assigned_id aio1_0 where aio1_0.id=?
+03:44:00.546 [tx2        ] BIND      binding parameter (1:BIGINT) <- [100]
+03:44:00.547 [tx2        ] NOTE      COMMIT 시작
+03:44:00.547 [tx2        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
+03:44:00.547 [tx2        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
+03:44:00.547 [tx2        ] SQL       insert into lab_classic.classic_order_assigned_id (field_a,field_b,id) values (?,?,?)
+03:44:00.547 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [reinserted-A]
+03:44:00.547 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [reinserted-B]
+03:44:00.547 [tx2        ] BIND      binding parameter (3:BIGINT) <- [100]
+03:44:00.547 [tx2        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.AssignedIdOrder#INSERT]
+03:44:00.548 [tx2        ] NOTE      COMMIT 완료
+03:44:00.549 [Test worker] SQL       select aio1_0.id,aio1_0.field_a,aio1_0.field_b from lab_classic.classic_order_assigned_id aio1_0 where aio1_0.id=?
+03:44:00.549 [Test worker] BIND      binding parameter (1:BIGINT) <- [100]
+03:44:00.550 [Test worker] NOTE      최종 DB 값: id=100, fieldA=reinserted-A, fieldB=reinserted-B
+03:44:00.550 [Test worker] NOTE      tx2 SQL: [select aio1_0.id,aio1_0.field_a,aio1_0.field_b from lab_classic.classic_order_assigned_id aio1_0 where aio1_0.id=?, insert into lab_classic.classic_order_assigned_id (field_a,field_b,id) values (?,?,?)]

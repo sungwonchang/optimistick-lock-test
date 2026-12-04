@@ -1,0 +1,55 @@
+====================================================================================================
+TEST    lab.optlock.refstyle.R9DynamicUpdateVariantTest#a_modelRoundTrip_staleColumnIsDirty_lostUpdateRemains
+NAME    R9-a(R1-a 각본) @DynamicUpdate 여도 batch 가 미리 받아 둔 모델의 옛 수령인이 '바뀐 컬럼'으로 SET 되어 consumer 의 변경을 예외 없이 덮어쓴다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:45:07.906 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+03:45:07.906 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+03:45:07.907 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+03:45:07.907 [Test worker] SQL       delete from lab_ref.sample_order_dynamic sode1_0
+03:45:07.908 [Test worker] SQL       select sode1_0.order_no,sode1_0.created_at,sode1_0.created_by,sode1_0.delivery_memo,sode1_0.member_no,sode1_0.ordered_at,sode1_0.receiver_name,sode1_0.status_code,sode1_0.total_pay_amount,sode1_0.updated_at,sode1_0.updated_by from lab_ref.sample_order_dynamic sode1_0 where sode1_0.order_no=?
+03:45:07.908 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R9A-0001]
+03:45:07.909 [Test worker] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.variant.dynamicupdate.entity.SampleOrderDynamicEntity#INSERT]
+03:45:07.909 [Test worker] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.variant.dynamicupdate.entity.SampleOrderDynamicEntity#INSERT]
+03:45:07.909 [Test worker] SQL       insert into lab_ref.sample_order_dynamic (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
+03:45:07.909 [Test worker] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:07.909229993Z]
+03:45:07.909 [Test worker] BIND      binding parameter (2:VARCHAR) <- [Test worker]
+03:45:07.909 [Test worker] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
+03:45:07.909 [Test worker] BIND      binding parameter (4:VARCHAR) <- [M-0001]
+03:45:07.909 [Test worker] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:45:07.909 [Test worker] BIND      binding parameter (6:VARCHAR) <- [seed-receiver]
+03:45:07.909 [Test worker] BIND      binding parameter (7:VARCHAR) <- [PAID]
+03:45:07.909 [Test worker] BIND      binding parameter (8:NUMERIC) <- [2500]
+03:45:07.909 [Test worker] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T03:45:07.909229993Z]
+03:45:07.909 [Test worker] BIND      binding parameter (10:VARCHAR) <- [Test worker]
+03:45:07.909 [Test worker] BIND      binding parameter (11:VARCHAR) <- [R9A-0001]
+03:45:07.909 [Test worker] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.variant.dynamicupdate.entity.SampleOrderDynamicEntity#INSERT]
+03:45:07.910 [consumer   ] SQL       select sode1_0.order_no,sode1_0.created_at,sode1_0.created_by,sode1_0.delivery_memo,sode1_0.member_no,sode1_0.ordered_at,sode1_0.receiver_name,sode1_0.status_code,sode1_0.total_pay_amount,sode1_0.updated_at,sode1_0.updated_by from lab_ref.sample_order_dynamic sode1_0 where sode1_0.order_no=?
+03:45:07.910 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R9A-0001]
+03:45:07.911 [batch      ] SQL       select sode1_0.order_no,sode1_0.created_at,sode1_0.created_by,sode1_0.delivery_memo,sode1_0.member_no,sode1_0.ordered_at,sode1_0.receiver_name,sode1_0.status_code,sode1_0.total_pay_amount,sode1_0.updated_at,sode1_0.updated_by from lab_ref.sample_order_dynamic sode1_0 where sode1_0.order_no=?
+03:45:07.912 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R9A-0001]
+03:45:07.912 [Test worker] NOTE      consumer · batch 가 모델을 받아 둠: 수령인=seed-receiver, 상태=PAID
+03:45:07.912 [consumer   ] SQL       select sode1_0.order_no,sode1_0.created_at,sode1_0.created_by,sode1_0.delivery_memo,sode1_0.member_no,sode1_0.ordered_at,sode1_0.receiver_name,sode1_0.status_code,sode1_0.total_pay_amount,sode1_0.updated_at,sode1_0.updated_by from lab_ref.sample_order_dynamic sode1_0 where sode1_0.order_no=?
+03:45:07.912 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R9A-0001]
+03:45:07.913 [consumer   ] SQL       update lab_ref.sample_order_dynamic set receiver_name=?,updated_at=?,updated_by=? where order_no=?
+03:45:07.913 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [consumer-receiver]
+03:45:07.913 [consumer   ] BIND      binding parameter (2:TIMESTAMP_UTC) <- [2026-12-04T03:45:07.913288734Z]
+03:45:07.913 [consumer   ] BIND      binding parameter (3:VARCHAR) <- [consumer]
+03:45:07.913 [consumer   ] BIND      binding parameter (4:VARCHAR) <- [R9A-0001]
+03:45:07.914 [Test worker] SQL       select sode1_0.order_no,sode1_0.created_at,sode1_0.created_by,sode1_0.delivery_memo,sode1_0.member_no,sode1_0.ordered_at,sode1_0.receiver_name,sode1_0.status_code,sode1_0.total_pay_amount,sode1_0.updated_at,sode1_0.updated_by from lab_ref.sample_order_dynamic sode1_0 where sode1_0.order_no=?
+03:45:07.914 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R9A-0001]
+03:45:07.915 [Test worker] NOTE      consumer update 커밋 직후 행: OrderRow[status=PAID, receiverName=consumer-receiver, deliveryMemo=seed-delivery-memo, memberNo=M-0001, createdBy=Test worker, updatedBy=consumer]
+03:45:07.915 [batch      ] SQL       select sode1_0.order_no,sode1_0.created_at,sode1_0.created_by,sode1_0.delivery_memo,sode1_0.member_no,sode1_0.ordered_at,sode1_0.receiver_name,sode1_0.status_code,sode1_0.total_pay_amount,sode1_0.updated_at,sode1_0.updated_by from lab_ref.sample_order_dynamic sode1_0 where sode1_0.order_no=?
+03:45:07.915 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R9A-0001]
+03:45:07.916 [batch      ] SQL       update lab_ref.sample_order_dynamic set receiver_name=?,status_code=?,updated_at=?,updated_by=? where order_no=?
+03:45:07.916 [batch      ] BIND      binding parameter (1:VARCHAR) <- [seed-receiver]
+03:45:07.916 [batch      ] BIND      binding parameter (2:VARCHAR) <- [PREPARING]
+03:45:07.916 [batch      ] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T03:45:07.916454181Z]
+03:45:07.916 [batch      ] BIND      binding parameter (4:VARCHAR) <- [batch]
+03:45:07.916 [batch      ] BIND      binding parameter (5:VARCHAR) <- [R9A-0001]
+03:45:07.917 [Test worker] SQL       select sode1_0.order_no,sode1_0.created_at,sode1_0.created_by,sode1_0.delivery_memo,sode1_0.member_no,sode1_0.ordered_at,sode1_0.receiver_name,sode1_0.status_code,sode1_0.total_pay_amount,sode1_0.updated_at,sode1_0.updated_by from lab_ref.sample_order_dynamic sode1_0 where sode1_0.order_no=?
+03:45:07.917 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R9A-0001]
+03:45:07.918 [Test worker] NOTE      최종 행: OrderRow[status=PREPARING, receiverName=seed-receiver, deliveryMemo=seed-delivery-memo, memberNo=M-0001, createdBy=Test worker, updatedBy=batch]

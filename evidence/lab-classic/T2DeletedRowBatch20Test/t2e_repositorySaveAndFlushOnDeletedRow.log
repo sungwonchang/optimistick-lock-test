@@ -1,0 +1,110 @@
+====================================================================================================
+TEST    lab.optlock.classic.T2DeletedRowBatch20Test#t2e_repositorySaveAndFlushOnDeletedRow
+NAME    T2-e(saveAndFlush): 삭제된 행을 수정한 뒤 orderRepository.saveAndFlush(entity) 를 부르면 리포지토리 프록시가 변환해 ObjectOptimisticLockingFailureException 이 발생한다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=20 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:43:56.451 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+03:43:56.452 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+03:43:56.453 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+03:43:56.453 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:43:56.453 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:56.456 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=270)
+03:43:56.456 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=271)
+03:43:56.457 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:43:56.457 [tx2        ] BIND      binding parameter (1:BIGINT) <- [2]
+03:43:56.459 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:43:56.459 [tx1        ] BIND      binding parameter (1:BIGINT) <- [2]
+03:43:56.460 [tx1        ] SQL       select l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order_line l1_0 where l1_0.order_id=?
+03:43:56.460 [tx1        ] BIND      binding parameter (1:BIGINT) <- [2]
+03:43:56.460 [tx1        ] NOTE      COMMIT 시작
+03:43:56.460 [tx1        ] BATCH     Created JDBC batch (20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+03:43:56.461 [tx1        ] BATCH     Adding to JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+03:43:56.461 [tx1        ] SQL       delete from lab_classic.classic_order where id=?
+03:43:56.461 [tx1        ] BIND      binding parameter (1:BIGINT) <- [2]
+03:43:56.461 [tx1        ] BATCH     Executing JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#DELETE]
+03:43:56.462 [tx1        ] NOTE      COMMIT 완료
+03:43:56.462 [tx2        ] BATCH     Created JDBC batch (20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:56.462 [tx2        ] BATCH     Adding to JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:56.462 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+03:43:56.462 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-after-delete-save-and-flush]
+03:43:56.462 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:56.462 [tx2        ] BIND      binding parameter (3:BIGINT) <- [2]
+03:43:56.463 [tx2        ] BATCH     Executing JDBC batch (1 / 20) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:56.463 [tx2        ] BATCH     Aborting JDBC batch - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:56.464 [Test worker] EXCEPTION tx2 orderRepository.saveAndFlush (삭제된 행 수정)
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '2']
+                                       caused by org.hibernate.StaleObjectStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '2']
+                                         caused by org.hibernate.StaleStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?]
+                                     ---- stack trace ----
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '2']
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:202)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:129)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.translateExceptionIfPossible(HibernateExceptionTranslator.java:107)
+                                     	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:223)
+                                     	at org.springframework.orm.jpa.AbstractEntityManagerFactoryBean.translateExceptionIfPossible(AbstractEntityManagerFactoryBean.java:581)
+                                     	at org.springframework.dao.support.ChainedPersistenceExceptionTranslator.translateExceptionIfPossible(ChainedPersistenceExceptionTranslator.java:61)
+                                     	at org.springframework.dao.support.DataAccessUtils.translateIfNecessary(DataAccessUtils.java:353)
+                                     	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:157)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:166)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:219)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy148.saveAndFlush(Unknown Source)
+                                     	at lab.optlock.classic.AbstractT2DeletedRowUpdateTest.lambda$t2e_repositorySaveAndFlushOnDeletedRow$4(AbstractT2DeletedRowUpdateTest.java:216)
+                                     	at lab.optlock.testkit.TxActor.lambda$startRun$0(TxActor.java:186)
+                                     	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+                                     	at java.base/java.lang.Thread.run(Thread.java:1474)
+                                     Caused by: org.hibernate.StaleObjectStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '2']
+                                     	at org.hibernate.persister.entity.mutation.AbstractMutationCoordinator.staleObjectStateException(AbstractMutationCoordinator.java:335)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.lambda$doStaticUpdate$2(UpdateCoordinatorStandard.java:878)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.checkRowCounts(BatchImpl.java:476)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.lambda$performExecution$0(BatchImpl.java:296)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.PreparedStatementGroupSingleTable.forEachStatement(PreparedStatementGroupSingleTable.java:68)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.performExecution(BatchImpl.java:270)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.execute(BatchImpl.java:249)
+                                     	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.executeBatch(JdbcCoordinatorImpl.java:194)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:658)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:505)
+                                     	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:386)
+                                     	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:40)
+                                     	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:138)
+                                     	at org.hibernate.internal.SessionImpl.fireFlush(SessionImpl.java:1472)
+                                     	at org.hibernate.internal.SessionImpl.flush(SessionImpl.java:1460)
+                                     	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+                                     	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+                                     	at org.springframework.orm.jpa.SharedEntityManagerCreator$SharedEntityHandlerInvocationHandler.invokeMethod(SharedEntityManagerCreator.java:260)
+                                     	at org.springframework.orm.jpa.SharedEntityManagerCreator$SharedEntityManagerInvocationHandler.invoke(SharedEntityManagerCreator.java:414)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy136.flush(Unknown Source)
+                                     	at org.springframework.data.jpa.repository.support.SimpleJpaRepository.flush(SimpleJpaRepository.java:710)
+                                     	at org.springframework.data.jpa.repository.support.SimpleJpaRepository.saveAndFlush(SimpleJpaRepository.java:677)
+                                     	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+                                     	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+                                     	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker$RepositoryFragmentMethodInvoker.lambda$new$0(RepositoryMethodInvoker.java:277)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.doInvoke(RepositoryMethodInvoker.java:169)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.invoke(RepositoryMethodInvoker.java:158)
+                                     	at org.springframework.data.repository.core.support.RepositoryComposition$RepositoryFragments.invoke(RepositoryComposition.java:545)
+                                     	at org.springframework.data.repository.core.support.RepositoryComposition.invoke(RepositoryComposition.java:290)
+                                     	at org.springframework.data.repository.core.support.RepositoryFactorySupport$ImplementationMethodExecutionInterceptor.invoke(RepositoryFactorySupport.java:690)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.doInvoke(QueryExecutorMethodInterceptor.java:171)
+                                     	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.invoke(QueryExecutorMethodInterceptor.java:146)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.projection.DefaultMethodInvokingMethodInterceptor.invoke(DefaultMethodInvokingMethodInterceptor.java:69)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133)
+                                     	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135)
+                                     	... 11 more
+                                     Caused by: org.hibernate.StaleStateException: Batch update returned unexpected row count from update 0 (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?]
+                                     	at org.hibernate.jdbc.Expectations.checkBatched(Expectations.java:76)
+                                     	at org.hibernate.jdbc.Expectation$RowCount.verifyOutcome(Expectation.java:173)
+                                     	at org.hibernate.engine.jdbc.batch.internal.BatchImpl.checkRowCounts(BatchImpl.java:472)
+                                     	... 50 more

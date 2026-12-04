@@ -1,0 +1,56 @@
+---
+# 모든 모듈이 함께 쓰는 설정. (application.yml 은 이 파일 하나만 둔다. 모듈별 차이는 테스트의 properties 로 준다)
+#
+# 참조 프로젝트(Spring Boot 4.2 · Hibernate 7.4 · PostgreSQL 17)의 설정 중 저장·잠금 동작에 영향을 주는 값을 그대로 옮겼다.
+#   - JDBC 배치 1000, INSERT/UPDATE 정렬
+#   - 커넥션 auto-commit 꺼짐, pgjdbc reWriteBatchedInserts
+#   - JDBC 메타데이터 조회 끔(방언 직접 지정), open-in-view 끔
+#   - 격리수준은 지정하지 않는다 → PostgreSQL 기본값 READ COMMITTED
+# useAffectedRows 는 MySQL Connector/J 전용 옵션이라 PostgreSQL 구성에는 대응하는 항목이 없다.
+spring:
+  application:
+    name: optlock-lab
+  datasource:
+    url: "jdbc:postgresql://${LAB_DB_HOST:127.0.0.1}:${LAB_DB_PORT:15432}/${LAB_DB_NAME:optlock}"
+    username: ${LAB_DB_USER:optlock}
+    # 로컬 검증 DB 는 비밀번호 없이(trust) 뜬다. 비밀번호가 있는 DB 에 붙일 때만 환경변수로 넘긴다.
+    password: ${LAB_DB_PASSWORD:}
+    hikari:
+      auto-commit: false
+      minimum-idle: 0
+      maximum-pool-size: 10
+      connection-timeout: 5000
+      data-source-properties:
+        ApplicationName: ${spring.application.name}
+        reWriteBatchedInserts: true
+  jpa:
+    open-in-view: false
+    properties:
+      "hibernate.dialect": org.hibernate.dialect.PostgreSQLDialect
+      "hibernate.boot.allow_jdbc_metadata_access": false
+      "hibernate.jdbc.use_get_generated_keys": true
+      "hibernate.jdbc.batch_size": 1000
+      "hibernate.default_batch_fetch_size": 50
+      "hibernate.order_inserts": true
+      "hibernate.order_updates": true
+      "hibernate.query.in_clause_parameter_padding": true
+      "hibernate.query.fail_on_pagination_over_collection_fetch": true
+      "hibernate.globally_quoted_identifiers": false
+      "hibernate.auto_quote_keyword": true
+
+      # 검증용: 엔티티를 보고 테이블을 만든다(스키마는 local/initdb 가 만든다).
+      "hibernate.hbm2ddl.auto": create
+      "hibernate.generate_statistics": true
+
+      # SQL 은 로거(org.hibernate.SQL)로만 받아 증거 파일에 적는다. 단언이 SQL 문자열을 비교하므로 한 줄로 둔다.
+      "hibernate.show_sql": false
+      "hibernate.format_sql": false
+      "hibernate.use_sql_comments": false
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace
+    org.hibernate.orm.jdbc.batch: trace
+    # generate_statistics 가 세션마다 찍는 요약은 끈다.
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: warn

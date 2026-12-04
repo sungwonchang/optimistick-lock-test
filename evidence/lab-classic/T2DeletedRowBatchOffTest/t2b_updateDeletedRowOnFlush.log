@@ -1,0 +1,76 @@
+====================================================================================================
+TEST    lab.optlock.classic.T2DeletedRowBatchOffTest#t2b_updateDeletedRowOnFlush
+NAME    T2-b: tx1 이 삭제 · 커밋한 행을 tx2 가 수정 후 flush 하면 스프링 변환 없이 JPA OptimisticLockException 이 발생한다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:43:59.568 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+03:43:59.570 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+03:43:59.572 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+03:43:59.572 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:43:59.573 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:59.577 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=283)
+03:43:59.585 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=284)
+03:43:59.586 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:43:59.586 [tx2        ] BIND      binding parameter (1:BIGINT) <- [6]
+03:43:59.590 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:43:59.590 [tx1        ] BIND      binding parameter (1:BIGINT) <- [6]
+03:43:59.592 [tx1        ] SQL       select l1_0.order_id,l1_0.id,l1_0.line_value from lab_classic.classic_order_line l1_0 where l1_0.order_id=?
+03:43:59.593 [tx1        ] BIND      binding parameter (1:BIGINT) <- [6]
+03:43:59.594 [tx1        ] NOTE      COMMIT 시작
+03:43:59.595 [tx1        ] SQL       delete from lab_classic.classic_order where id=?
+03:43:59.595 [tx1        ] BIND      binding parameter (1:BIGINT) <- [6]
+03:43:59.597 [tx1        ] NOTE      COMMIT 완료
+03:43:59.598 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+03:43:59.598 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-after-delete]
+03:43:59.598 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:59.598 [tx2        ] BIND      binding parameter (3:BIGINT) <- [6]
+03:43:59.599 [Test worker] EXCEPTION tx2 flush (삭제된 행 수정)
+                                     jakarta.persistence.OptimisticLockException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '6']
+                                       caused by org.hibernate.StaleObjectStateException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '6']
+                                         caused by org.hibernate.StaleStateException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?]
+                                     ---- stack trace ----
+                                     jakarta.persistence.OptimisticLockException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '6']
+                                     	at org.hibernate.internal.ExceptionConverterImpl.wrapStaleStateException(ExceptionConverterImpl.java:220)
+                                     	at org.hibernate.internal.ExceptionConverterImpl.convert(ExceptionConverterImpl.java:83)
+                                     	at org.hibernate.internal.ExceptionConverterImpl.convert(ExceptionConverterImpl.java:173)
+                                     	at org.hibernate.internal.ExceptionConverterImpl.convert(ExceptionConverterImpl.java:179)
+                                     	at org.hibernate.internal.SessionImpl.fireFlush(SessionImpl.java:1477)
+                                     	at org.hibernate.internal.SessionImpl.flush(SessionImpl.java:1460)
+                                     	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+                                     	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+                                     	at org.springframework.orm.jpa.SharedEntityManagerCreator$SharedEntityHandlerInvocationHandler.invokeMethod(SharedEntityManagerCreator.java:260)
+                                     	at org.springframework.orm.jpa.SharedEntityManagerCreator$SharedEntityManagerInvocationHandler.invoke(SharedEntityManagerCreator.java:414)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy136.flush(Unknown Source)
+                                     	at lab.optlock.testkit.TxActor.lambda$startFlush$0(TxActor.java:158)
+                                     	at lab.optlock.testkit.TxActor.lambda$startRun$0(TxActor.java:186)
+                                     	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+                                     	at java.base/java.lang.Thread.run(Thread.java:1474)
+                                     Caused by: org.hibernate.StaleObjectStateException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?] for entity [lab.optlock.classic.entity.ClassicOrder with id '6']
+                                     	at org.hibernate.engine.jdbc.mutation.internal.ModelMutationHelper.identifiedResultsCheck(ModelMutationHelper.java:72)
+                                     	at org.hibernate.persister.entity.mutation.AbstractMutationCoordinator.resultCheck(AbstractMutationCoordinator.java:311)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.lambda$doStaticUpdate$1(UpdateCoordinatorStandard.java:876)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.ModelMutationHelper.checkResults(ModelMutationHelper.java:45)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.performNonBatchedMutation(AbstractMutationExecutor.java:154)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.MutationExecutorSingleNonBatched.performNonBatchedOperations(MutationExecutorSingleNonBatched.java:53)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:67)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.doStaticUpdate(UpdateCoordinatorStandard.java:871)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.performUpdate(UpdateCoordinatorStandard.java:343)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.update(UpdateCoordinatorStandard.java:258)
+                                     	at org.hibernate.action.internal.EntityUpdateAction.execute(EntityUpdateAction.java:163)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:634)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:505)
+                                     	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:386)
+                                     	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:40)
+                                     	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:138)
+                                     	at org.hibernate.internal.SessionImpl.fireFlush(SessionImpl.java:1472)
+                                     	... 12 more
+                                     Caused by: org.hibernate.StaleStateException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order set field_a=?,field_b=? where id=?]
+                                     	at org.hibernate.jdbc.Expectations.checkNonBatched(Expectations.java:93)
+                                     	at org.hibernate.jdbc.Expectation$RowCount.verifyOutcome(Expectation.java:170)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.ModelMutationHelper.identifiedResultsCheck(ModelMutationHelper.java:57)
+                                     	... 28 more

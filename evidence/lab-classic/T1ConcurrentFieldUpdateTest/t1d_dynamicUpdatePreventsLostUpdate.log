@@ -1,0 +1,37 @@
+====================================================================================================
+TEST    lab.optlock.classic.T1ConcurrentFieldUpdateTest#t1d_dynamicUpdatePreventsLostUpdate
+NAME    T1-d: @DynamicUpdate 엔티티에서 서로 다른 필드를 수정하면 변경 컬럼만 SET 되어 lost update 가 사라진다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:43:52.703 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+03:43:52.705 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+03:43:52.705 [Test worker] SQL       delete from lab_classic.classic_order_dynamic_update duo1_0
+03:43:52.706 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+03:43:52.706 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:43:52.706 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:52.707 [Test worker] SQL       insert into lab_classic.classic_order_dynamic_update (field_a,field_b) values (?,?)
+03:43:52.707 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:43:52.707 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:52.709 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
+03:43:52.710 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
+03:43:52.711 [tx1        ] SQL       select duo1_0.id,duo1_0.field_a,duo1_0.field_b from lab_classic.classic_order_dynamic_update duo1_0 where duo1_0.id=?
+03:43:52.711 [tx1        ] BIND      binding parameter (1:BIGINT) <- [4]
+03:43:52.712 [tx2        ] SQL       select duo1_0.id,duo1_0.field_a,duo1_0.field_b from lab_classic.classic_order_dynamic_update duo1_0 where duo1_0.id=?
+03:43:52.712 [tx2        ] BIND      binding parameter (1:BIGINT) <- [4]
+03:43:52.713 [tx1        ] NOTE      COMMIT 시작
+03:43:52.720 [tx1        ] SQL       update lab_classic.classic_order_dynamic_update set field_a=? where id=?
+03:43:52.720 [tx1        ] BIND      binding parameter (1:VARCHAR) <- [tx1-A]
+03:43:52.720 [tx1        ] BIND      binding parameter (2:BIGINT) <- [4]
+03:43:52.722 [tx1        ] NOTE      COMMIT 완료
+03:43:52.722 [tx2        ] NOTE      COMMIT 시작
+03:43:52.722 [tx2        ] SQL       update lab_classic.classic_order_dynamic_update set field_b=? where id=?
+03:43:52.723 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-B]
+03:43:52.723 [tx2        ] BIND      binding parameter (2:BIGINT) <- [4]
+03:43:52.723 [tx2        ] NOTE      COMMIT 완료
+03:43:52.724 [Test worker] SQL       select duo1_0.id,duo1_0.field_a,duo1_0.field_b from lab_classic.classic_order_dynamic_update duo1_0 where duo1_0.id=?
+03:43:52.724 [Test worker] BIND      binding parameter (1:BIGINT) <- [4]
+03:43:52.725 [Test worker] NOTE      최종 DB 값: fieldA=tx1-A, fieldB=tx2-B
+03:43:52.726 [Test worker] NOTE      tx2 UPDATE SQL: update lab_classic.classic_order_dynamic_update set field_b=? where id=?

@@ -1,0 +1,101 @@
+====================================================================================================
+TEST    lab.optlock.refstyle.R6GeneratedKeyMergeTest#a_createWithDeletedGeneratedId_throwsOptimisticLockFailure
+NAME    R6-a 지워진 메모의 id 가 채워진 모델로 create(= detached 엔티티 save → merge)하면 @Version 이 없어도 낙관적 락 예외가 난다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:45:06.175 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+03:45:06.176 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+03:45:06.177 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+03:45:06.178 [Test worker] SQL       insert into lab_ref.sample_memo (owner_no,title,updated_at,updated_by) values (?,?,?,?)
+03:45:06.179 [Test worker] BIND      binding parameter (1:VARCHAR) <- [M-0001]
+03:45:06.179 [Test worker] BIND      binding parameter (2:VARCHAR) <- [seed-title]
+03:45:06.179 [Test worker] BIND      binding parameter (3:TIMESTAMP_UTC) <- [2026-12-04T03:45:06.178809427Z]
+03:45:06.179 [Test worker] BIND      binding parameter (4:VARCHAR) <- [Test worker]
+03:45:06.181 [batch      ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+03:45:06.181 [batch      ] BIND      binding parameter (1:BIGINT) <- [2]
+03:45:06.182 [consumer   ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+03:45:06.182 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
+03:45:06.183 [consumer   ] BATCH     Created JDBC batch (1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
+03:45:06.183 [consumer   ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
+03:45:06.183 [consumer   ] SQL       delete from lab_ref.sample_memo where id=?
+03:45:06.183 [consumer   ] BIND      binding parameter (1:BIGINT) <- [2]
+03:45:06.183 [consumer   ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.refstyle.memo.entity.SampleMemoEntity#DELETE]
+03:45:06.185 [batch      ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+03:45:06.185 [batch      ] BIND      binding parameter (1:BIGINT) <- [2]
+03:45:06.186 [batch      ] SQL       select sme1_0.id,sme1_0.owner_no,sme1_0.title,sme1_0.updated_at,sme1_0.updated_by from lab_ref.sample_memo sme1_0 where sme1_0.id=?
+03:45:06.186 [batch      ] BIND      binding parameter (1:BIGINT) <- [2]
+03:45:06.187 [Test worker] EXCEPTION batch memoService.create (지워진 id 를 든 모델)
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Row was already updated or deleted by another transaction for entity [lab.optlock.refstyle.memo.entity.SampleMemoEntity with id '2']
+                                       caused by org.hibernate.StaleObjectStateException: Row was already updated or deleted by another transaction for entity [lab.optlock.refstyle.memo.entity.SampleMemoEntity with id '2']
+                                     ---- stack trace ----
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Row was already updated or deleted by another transaction for entity [lab.optlock.refstyle.memo.entity.SampleMemoEntity with id '2']
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:202)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:129)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.translateExceptionIfPossible(HibernateExceptionTranslator.java:107)
+                                     	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:223)
+                                     	at org.springframework.orm.jpa.AbstractEntityManagerFactoryBean.translateExceptionIfPossible(AbstractEntityManagerFactoryBean.java:581)
+                                     	at org.springframework.dao.support.ChainedPersistenceExceptionTranslator.translateExceptionIfPossible(ChainedPersistenceExceptionTranslator.java:61)
+                                     	at org.springframework.dao.support.DataAccessUtils.translateIfNecessary(DataAccessUtils.java:353)
+                                     	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:157)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:166)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:219)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy150.save(Unknown Source)
+                                     	at lab.optlock.refstyle.memo.service.SampleMemoService.create(SampleMemoService.java:31)
+                                     	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+                                     	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+                                     	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133)
+                                     	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:738)
+                                     	at lab.optlock.refstyle.memo.service.SampleMemoService$$SpringCGLIB$$0.create(<generated>)
+                                     	at lab.optlock.refstyle.R6GeneratedKeyMergeTest.lambda$a_createWithDeletedGeneratedId_throwsOptimisticLockFailure$3(R6GeneratedKeyMergeTest.java:37)
+                                     	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+                                     	at java.base/java.lang.Thread.run(Thread.java:1474)
+                                     Caused by: org.hibernate.StaleObjectStateException: Row was already updated or deleted by another transaction for entity [lab.optlock.refstyle.memo.entity.SampleMemoEntity with id '2']
+                                     	at org.hibernate.event.internal.DefaultMergeEventListener.entityIsDetached(DefaultMergeEventListener.java:460)
+                                     	at org.hibernate.event.internal.DefaultMergeEventListener.merge(DefaultMergeEventListener.java:193)
+                                     	at org.hibernate.event.internal.DefaultMergeEventListener.doMerge(DefaultMergeEventListener.java:137)
+                                     	at org.hibernate.event.internal.DefaultMergeEventListener.onMerge(DefaultMergeEventListener.java:121)
+                                     	at org.hibernate.event.internal.DefaultMergeEventListener.onMerge(DefaultMergeEventListener.java:78)
+                                     	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:138)
+                                     	at org.hibernate.internal.SessionImpl.fireMerge(SessionImpl.java:817)
+                                     	at org.hibernate.internal.SessionImpl.merge(SessionImpl.java:802)
+                                     	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+                                     	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+                                     	at org.springframework.orm.jpa.SharedEntityManagerCreator$SharedEntityHandlerInvocationHandler.invokeMethod(SharedEntityManagerCreator.java:260)
+                                     	at org.springframework.orm.jpa.SharedEntityManagerCreator$SharedEntityManagerInvocationHandler.invoke(SharedEntityManagerCreator.java:414)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy147.merge(Unknown Source)
+                                     	at org.springframework.data.jpa.repository.support.SimpleJpaRepository.save(SimpleJpaRepository.java:668)
+                                     	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+                                     	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+                                     	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker$RepositoryFragmentMethodInvoker.lambda$new$0(RepositoryMethodInvoker.java:277)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.doInvoke(RepositoryMethodInvoker.java:169)
+                                     	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.invoke(RepositoryMethodInvoker.java:158)
+                                     	at org.springframework.data.repository.core.support.RepositoryComposition$RepositoryFragments.invoke(RepositoryComposition.java:545)
+                                     	at org.springframework.data.repository.core.support.RepositoryComposition.invoke(RepositoryComposition.java:290)
+                                     	at org.springframework.data.repository.core.support.RepositoryFactorySupport$ImplementationMethodExecutionInterceptor.invoke(RepositoryFactorySupport.java:690)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.doInvoke(QueryExecutorMethodInterceptor.java:171)
+                                     	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.invoke(QueryExecutorMethodInterceptor.java:146)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.data.projection.DefaultMethodInvokingMethodInterceptor.invoke(DefaultMethodInvokingMethodInterceptor.java:69)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133)
+                                     	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371)
+                                     	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130)
+                                     	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+                                     	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135)
+                                     	... 22 more
+03:45:06.188 [Test worker] SQL       select count(*) from lab_ref.sample_memo sme1_0

@@ -1,0 +1,45 @@
+====================================================================================================
+TEST    lab.optlock.classic.T1ConcurrentFieldUpdateTest#t1a_differentFieldsLostUpdate
+NAME    T1-a: 서로 다른 필드를 순차 커밋하면 예외 없이 나중 UPDATE 가 전 컬럼을 덮어써 lost update 가 발생한다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:43:52.547 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+03:43:52.548 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+03:43:52.549 [Test worker] SQL       delete from lab_classic.classic_order_dynamic_update duo1_0
+03:43:52.550 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+03:43:52.550 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:43:52.550 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:52.551 [Test worker] SQL       insert into lab_classic.classic_order_dynamic_update (field_a,field_b) values (?,?)
+03:43:52.551 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:43:52.551 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:52.553 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
+03:43:52.554 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
+03:43:52.554 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:43:52.554 [tx1        ] BIND      binding parameter (1:BIGINT) <- [2]
+03:43:52.555 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:43:52.555 [tx2        ] BIND      binding parameter (1:BIGINT) <- [2]
+03:43:52.556 [tx1        ] NOTE      COMMIT 시작
+03:43:52.557 [tx1        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.557 [tx1        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.557 [tx1        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+03:43:52.557 [tx1        ] BIND      binding parameter (1:VARCHAR) <- [tx1-A]
+03:43:52.557 [tx1        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:52.557 [tx1        ] BIND      binding parameter (3:BIGINT) <- [2]
+03:43:52.557 [tx1        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.558 [tx1        ] NOTE      COMMIT 완료
+03:43:52.558 [tx2        ] NOTE      COMMIT 시작
+03:43:52.558 [tx2        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.558 [tx2        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.558 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+03:43:52.558 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:43:52.558 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [tx2-B]
+03:43:52.558 [tx2        ] BIND      binding parameter (3:BIGINT) <- [2]
+03:43:52.558 [tx2        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.559 [tx2        ] NOTE      COMMIT 완료
+03:43:52.560 [Test worker] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:43:52.560 [Test worker] BIND      binding parameter (1:BIGINT) <- [2]
+03:43:52.561 [Test worker] NOTE      최종 DB 값: fieldA=init-A, fieldB=tx2-B
+03:43:52.591 [Test worker] NOTE      tx2 UPDATE SQL: update lab_classic.classic_order set field_a=?,field_b=? where id=?

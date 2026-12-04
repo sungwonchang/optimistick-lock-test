@@ -1,0 +1,102 @@
+====================================================================================================
+TEST    lab.optlock.refstyle.R5CreateMergeRaceBatchOffTest#b1_concurrentCreateSameNewKey_uniqueViolationAtFlush
+NAME    R5-b 같은 새 키로 양쪽이 겹쳐 create 하면 batch 의 INSERT 는 consumer 의 커밋을 기다렸다가 유니크 위반(23505)으로 실패한다 — flush 시점(EntityManager 직접)
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=0 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:45:05.632 [Test worker] SQL       delete from lab_ref.sample_order_line sole1_0
+03:45:05.632 [Test worker] SQL       delete from lab_ref.sample_order soe1_0
+03:45:05.633 [Test worker] SQL       delete from lab_ref.sample_memo sme1_0
+03:45:05.633 [consumer   ] NOTE      BEGIN (isolation=DEFAULT, backend pid=541)
+03:45:05.634 [batch      ] NOTE      BEGIN (isolation=DEFAULT, backend pid=549)
+03:45:05.634 [consumer   ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:05.634 [consumer   ] BIND      binding parameter (1:VARCHAR) <- [R5B-0001]
+03:45:05.635 [batch      ] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:05.635 [batch      ] BIND      binding parameter (1:VARCHAR) <- [R5B-0001]
+03:45:05.636 [consumer   ] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
+03:45:05.636 [consumer   ] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:05.634958308Z]
+03:45:05.636 [consumer   ] BIND      binding parameter (2:VARCHAR) <- [consumer]
+03:45:05.636 [consumer   ] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
+03:45:05.636 [consumer   ] BIND      binding parameter (4:VARCHAR) <- [M-0001]
+03:45:05.636 [consumer   ] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:45:05.636 [consumer   ] BIND      binding parameter (6:VARCHAR) <- [consumer-receiver]
+03:45:05.636 [consumer   ] BIND      binding parameter (7:VARCHAR) <- [ORDERED]
+03:45:05.636 [consumer   ] BIND      binding parameter (8:NUMERIC) <- [2500]
+03:45:05.636 [consumer   ] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T03:45:05.634958308Z]
+03:45:05.636 [consumer   ] BIND      binding parameter (10:VARCHAR) <- [consumer]
+03:45:05.636 [consumer   ] BIND      binding parameter (11:VARCHAR) <- [R5B-0001]
+03:45:05.636 [batch      ] SQL       insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)
+03:45:05.636 [batch      ] BIND      binding parameter (1:TIMESTAMP_UTC) <- [2026-12-04T03:45:05.635756508Z]
+03:45:05.636 [batch      ] BIND      binding parameter (2:VARCHAR) <- [batch]
+03:45:05.636 [batch      ] BIND      binding parameter (3:VARCHAR) <- [seed-delivery-memo]
+03:45:05.636 [batch      ] BIND      binding parameter (4:VARCHAR) <- [M-0001]
+03:45:05.636 [batch      ] BIND      binding parameter (5:TIMESTAMP_UTC) <- [2026-12-01T00:00:00Z]
+03:45:05.636 [batch      ] BIND      binding parameter (6:VARCHAR) <- [batch-receiver]
+03:45:05.636 [batch      ] BIND      binding parameter (7:VARCHAR) <- [ORDERED]
+03:45:05.636 [batch      ] BIND      binding parameter (8:NUMERIC) <- [2500]
+03:45:05.636 [batch      ] BIND      binding parameter (9:TIMESTAMP_UTC) <- [2026-12-04T03:45:05.635756508Z]
+03:45:05.636 [batch      ] BIND      binding parameter (10:VARCHAR) <- [batch]
+03:45:05.636 [batch      ] BIND      binding parameter (11:VARCHAR) <- [R5B-0001]
+03:45:05.658 [Test worker] NOTE      batch 가 consumer(backend 541)의 잠금 해제를 기다리는 중 — pg_blocking_pids 로 확인 (대기 중인 backend: [549])
+03:45:05.658 [consumer   ] NOTE      COMMIT 시작
+03:45:05.658 [consumer   ] NOTE      COMMIT 완료
+03:45:05.659 [Test worker] EXCEPTION batch flush (같은 키 INSERT)
+                                     org.hibernate.exception.ConstraintViolationException: could not execute statement [ERROR: duplicate key value violates unique constraint "sample_order_pkey" |   Detail: Key (order_no)=(R5B-0001) already exists.] [insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)]
+                                       caused by org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint "sample_order_pkey" |   Detail: Key (order_no)=(R5B-0001) already exists. [SQLState=23505]
+                                     ---- stack trace ----
+                                     org.hibernate.exception.ConstraintViolationException: could not execute statement [ERROR: duplicate key value violates unique constraint "sample_order_pkey"
+                                       Detail: Key (order_no)=(R5B-0001) already exists.] [insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)]
+                                     	at org.hibernate.exception.internal.SQLStateConversionDelegate.convert(SQLStateConversionDelegate.java:73)
+                                     	at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:34)
+                                     	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:115)
+                                     	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:189)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.performNonBatchedMutation(AbstractMutationExecutor.java:147)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.MutationExecutorSingleNonBatched.performNonBatchedOperations(MutationExecutorSingleNonBatched.java:53)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:67)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:56)
+                                     	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.doStaticInserts(InsertCoordinatorStandard.java:183)
+                                     	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.coordinateInsert(InsertCoordinatorStandard.java:123)
+                                     	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.insert(InsertCoordinatorStandard.java:96)
+                                     	at org.hibernate.action.internal.EntityInsertAction.execute(EntityInsertAction.java:108)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:634)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:505)
+                                     	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:386)
+                                     	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:40)
+                                     	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:138)
+                                     	at org.hibernate.internal.SessionImpl.fireFlush(SessionImpl.java:1472)
+                                     	at org.hibernate.internal.SessionImpl.flush(SessionImpl.java:1460)
+                                     	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+                                     	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+                                     	at org.springframework.orm.jpa.SharedEntityManagerCreator$SharedEntityHandlerInvocationHandler.invokeMethod(SharedEntityManagerCreator.java:260)
+                                     	at org.springframework.orm.jpa.SharedEntityManagerCreator$SharedEntityManagerInvocationHandler.invoke(SharedEntityManagerCreator.java:414)
+                                     	at jdk.proxy3/jdk.proxy3.$Proxy147.flush(Unknown Source)
+                                     	at lab.optlock.testkit.TxActor.lambda$startFlush$0(TxActor.java:158)
+                                     	at lab.optlock.testkit.TxActor.lambda$startRun$0(TxActor.java:186)
+                                     	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+                                     	at java.base/java.lang.Thread.run(Thread.java:1474)
+                                     	Suppressed: org.hibernate.StaleStateException: Unexpected row count (expected row count 1 but was -3) [insert into lab_ref.sample_order (created_at,created_by,delivery_memo,member_no,ordered_at,receiver_name,status_code,total_pay_amount,updated_at,updated_by,order_no) values (?,?,?,?,?,?,?,?,?,?,?)]
+                                     		at org.hibernate.jdbc.Expectations.checkNonBatched(Expectations.java:93)
+                                     		at org.hibernate.jdbc.Expectation$RowCount.verifyOutcome(Expectation.java:170)
+                                     		at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.verifyOutcome(InsertCoordinatorStandard.java:454)
+                                     		at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.performNonBatchedMutation(AbstractMutationExecutor.java:161)
+                                     		... 25 more
+                                     Caused by: org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint "sample_order_pkey"
+                                       Detail: Key (order_no)=(R5B-0001) already exists.
+                                     	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2993)
+                                     	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2656)
+                                     	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:446)
+                                     	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:533)
+                                     	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:449)
+                                     	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:197)
+                                     	at org.postgresql.jdbc.PgPreparedStatement.executeUpdate(PgPreparedStatement.java:158)
+                                     	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61)
+                                     	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java)
+                                     	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:185)
+                                     	... 26 more
+03:45:05.659 [Test worker] NOTE      TxActor.flush 는 EntityManager.flush 를 직접 부르므로 스프링의 예외 변환을 거치지 않는다(앱에서 보는 모양은 b2)
+03:45:05.660 [Test worker] SQL       select soe1_0.order_no,soe1_0.created_at,soe1_0.created_by,soe1_0.delivery_memo,soe1_0.member_no,soe1_0.ordered_at,soe1_0.receiver_name,soe1_0.status_code,soe1_0.total_pay_amount,soe1_0.updated_at,soe1_0.updated_by from lab_ref.sample_order soe1_0 where soe1_0.order_no=?
+03:45:05.660 [Test worker] BIND      binding parameter (1:VARCHAR) <- [R5B-0001]

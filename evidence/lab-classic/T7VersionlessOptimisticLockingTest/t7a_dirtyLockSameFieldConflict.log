@@ -1,0 +1,88 @@
+====================================================================================================
+TEST    lab.optlock.classic.T7VersionlessOptimisticLockingTest#t7a_dirtyLockSameFieldConflict
+NAME    T7-a: @DynamicUpdate + @OptimisticLocking(DIRTY) 에서 같은 필드를 양쪽이 수정하면 WHERE 에 변경 전 값이 들어가 뒤쪽이 예외로 실패한다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:44:00.905 [Test worker] SQL       delete from lab_classic.classic_order_dirty_lock dlo1_0
+03:44:00.906 [Test worker] SQL       delete from lab_classic.classic_order_all_lock alo1_0
+03:44:00.907 [Test worker] SQL       insert into lab_classic.classic_order_dirty_lock (field_a,field_b) values (?,?)
+03:44:00.907 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:44:00.907 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:44:00.908 [Test worker] SQL       insert into lab_classic.classic_order_all_lock (field_a,field_b) values (?,?)
+03:44:00.908 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:44:00.908 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:44:00.910 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
+03:44:00.910 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
+03:44:00.911 [tx1        ] SQL       select dlo1_0.id,dlo1_0.field_a,dlo1_0.field_b from lab_classic.classic_order_dirty_lock dlo1_0 where dlo1_0.id=?
+03:44:00.911 [tx1        ] BIND      binding parameter (1:BIGINT) <- [1]
+03:44:00.913 [tx2        ] SQL       select dlo1_0.id,dlo1_0.field_a,dlo1_0.field_b from lab_classic.classic_order_dirty_lock dlo1_0 where dlo1_0.id=?
+03:44:00.913 [tx2        ] BIND      binding parameter (1:BIGINT) <- [1]
+03:44:00.914 [tx1        ] NOTE      COMMIT 시작
+03:44:00.915 [tx1        ] SQL       update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?
+03:44:00.915 [tx1        ] BIND      binding parameter (1:VARCHAR) <- [tx1-A]
+03:44:00.915 [tx1        ] BIND      binding parameter (2:BIGINT) <- [1]
+03:44:00.915 [tx1        ] BIND      binding parameter (3:VARCHAR) <- [init-A]
+03:44:00.916 [tx1        ] NOTE      COMMIT 완료
+03:44:00.917 [tx2        ] NOTE      COMMIT 시작
+03:44:00.917 [tx2        ] SQL       update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?
+03:44:00.917 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [tx2-A]
+03:44:00.917 [tx2        ] BIND      binding parameter (2:BIGINT) <- [1]
+03:44:00.917 [tx2        ] BIND      binding parameter (3:VARCHAR) <- [init-A]
+03:44:00.919 [Test worker] EXCEPTION tx2 커밋 (DIRTY 같은 필드 충돌)
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?] for entity [lab.optlock.classic.entity.DirtyLockOrder with id '1']
+                                       caused by org.hibernate.StaleObjectStateException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?] for entity [lab.optlock.classic.entity.DirtyLockOrder with id '1']
+                                         caused by org.hibernate.StaleStateException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?]
+                                     ---- stack trace ----
+                                     org.springframework.orm.ObjectOptimisticLockingFailureException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?] for entity [lab.optlock.classic.entity.DirtyLockOrder with id '1']
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:202)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.convertHibernateAccessException(HibernateExceptionTranslator.java:129)
+                                     	at org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator.translateExceptionIfPossible(HibernateExceptionTranslator.java:107)
+                                     	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:223)
+                                     	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:556)
+                                     	at org.springframework.transaction.support.AbstractPlatformTransactionManager.processCommit(AbstractPlatformTransactionManager.java:794)
+                                     	at org.springframework.transaction.support.AbstractPlatformTransactionManager.commit(AbstractPlatformTransactionManager.java:757)
+                                     	at lab.optlock.testkit.TxActor.lambda$startCommit$0(TxActor.java:121)
+                                     	at lab.optlock.testkit.TxActor.lambda$startRun$0(TxActor.java:186)
+                                     	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+                                     	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+                                     	at java.base/java.lang.Thread.run(Thread.java:1474)
+                                     Caused by: org.hibernate.StaleObjectStateException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?] for entity [lab.optlock.classic.entity.DirtyLockOrder with id '1']
+                                     	at org.hibernate.engine.jdbc.mutation.internal.ModelMutationHelper.identifiedResultsCheck(ModelMutationHelper.java:72)
+                                     	at org.hibernate.persister.entity.mutation.AbstractMutationCoordinator.resultCheck(AbstractMutationCoordinator.java:311)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.lambda$doDynamicUpdate$2(UpdateCoordinatorStandard.java:1121)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.ModelMutationHelper.checkResults(ModelMutationHelper.java:45)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.performNonBatchedMutation(AbstractMutationExecutor.java:154)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.MutationExecutorSingleNonBatched.performNonBatchedOperations(MutationExecutorSingleNonBatched.java:53)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:67)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.doDynamicUpdate(UpdateCoordinatorStandard.java:1116)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.performUpdate(UpdateCoordinatorStandard.java:331)
+                                     	at org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard.update(UpdateCoordinatorStandard.java:258)
+                                     	at org.hibernate.action.internal.EntityUpdateAction.execute(EntityUpdateAction.java:163)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:634)
+                                     	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:505)
+                                     	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:386)
+                                     	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:40)
+                                     	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:138)
+                                     	at org.hibernate.internal.SessionImpl.fireFlush(SessionImpl.java:1472)
+                                     	at org.hibernate.internal.SessionImpl.managedFlush(SessionImpl.java:498)
+                                     	at org.hibernate.internal.SessionImpl.flushBeforeTransactionCompletion(SessionImpl.java:2104)
+                                     	at org.hibernate.internal.SessionImpl.beforeTransactionCompletion(SessionImpl.java:2021)
+                                     	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.beforeTransactionCompletion(JdbcCoordinatorImpl.java:426)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl.beforeCompletionCallback(JdbcResourceLocalTransactionCoordinatorImpl.java:167)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commitNoRollbackOnly(JdbcResourceLocalTransactionCoordinatorImpl.java:252)
+                                     	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commit(JdbcResourceLocalTransactionCoordinatorImpl.java:242)
+                                     	at org.hibernate.engine.transaction.internal.TransactionImpl.commit(TransactionImpl.java:89)
+                                     	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:552)
+                                     	... 8 more
+                                     Caused by: org.hibernate.StaleStateException: Unexpected row count (expected row count 1 but was 0) [update lab_classic.classic_order_dirty_lock set field_a=? where id=? and field_a=?]
+                                     	at org.hibernate.jdbc.Expectations.checkNonBatched(Expectations.java:93)
+                                     	at org.hibernate.jdbc.Expectation$RowCount.verifyOutcome(Expectation.java:170)
+                                     	at org.hibernate.engine.jdbc.mutation.internal.ModelMutationHelper.identifiedResultsCheck(ModelMutationHelper.java:57)
+                                     	... 33 more
+03:44:00.920 [Test worker] SQL       select dlo1_0.id,dlo1_0.field_a,dlo1_0.field_b from lab_classic.classic_order_dirty_lock dlo1_0 where dlo1_0.id=?
+03:44:00.920 [Test worker] BIND      binding parameter (1:BIGINT) <- [1]
+03:44:00.921 [Test worker] NOTE      최종 DB 값: fieldA=tx1-A, fieldB=init-B

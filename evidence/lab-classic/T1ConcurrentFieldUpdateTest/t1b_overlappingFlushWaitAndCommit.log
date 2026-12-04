@@ -1,0 +1,45 @@
+====================================================================================================
+TEST    lab.optlock.classic.T1ConcurrentFieldUpdateTest#t1b_overlappingFlushWaitAndCommit
+NAME    T1-b: tx1 이 UPDATE 를 flush 해 행 잠금을 쥔 채 tx2 가 커밋하면 잠금 대기 후 예외 없이 커밋되며 lost update 가 발생한다
+RESULT  PASSED
+ENV     Spring Boot 4.2.0 | Spring Framework 7.1.0 | Spring Data JPA 4.2.0 | Hibernate ORM 7.4.15.Final | JDK 25.0.5.1+2-LTS
+ENV     PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) | PostgreSQL JDBC Driver 42.7.14 | 기본 격리수준 read committed
+ENV     hibernate.jdbc.batch_size=1000 | hibernate.order_updates=true | hibernate.order_inserts=true
+====================================================================================================
+03:43:52.623 [Test worker] SQL       delete from lab_classic.classic_order_line col1_0
+03:43:52.624 [Test worker] SQL       delete from lab_classic.classic_order co1_0
+03:43:52.625 [Test worker] SQL       delete from lab_classic.classic_order_dynamic_update duo1_0
+03:43:52.625 [Test worker] SQL       insert into lab_classic.classic_order (field_a,field_b) values (?,?)
+03:43:52.625 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:43:52.625 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:52.626 [Test worker] SQL       insert into lab_classic.classic_order_dynamic_update (field_a,field_b) values (?,?)
+03:43:52.626 [Test worker] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:43:52.626 [Test worker] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:52.628 [tx1        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=218)
+03:43:52.629 [tx2        ] NOTE      BEGIN (isolation=DEFAULT, backend pid=251)
+03:43:52.629 [tx1        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:43:52.629 [tx1        ] BIND      binding parameter (1:BIGINT) <- [3]
+03:43:52.631 [tx2        ] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:43:52.631 [tx2        ] BIND      binding parameter (1:BIGINT) <- [3]
+03:43:52.632 [tx1        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.632 [tx1        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.632 [tx1        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+03:43:52.632 [tx1        ] BIND      binding parameter (1:VARCHAR) <- [tx1-A]
+03:43:52.632 [tx1        ] BIND      binding parameter (2:VARCHAR) <- [init-B]
+03:43:52.632 [tx1        ] BIND      binding parameter (3:BIGINT) <- [3]
+03:43:52.632 [tx1        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.633 [tx2        ] NOTE      COMMIT 시작
+03:43:52.633 [tx2        ] BATCH     Created JDBC batch (1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.633 [tx2        ] BATCH     Adding to JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.633 [tx2        ] SQL       update lab_classic.classic_order set field_a=?,field_b=? where id=?
+03:43:52.634 [tx2        ] BIND      binding parameter (1:VARCHAR) <- [init-A]
+03:43:52.634 [tx2        ] BIND      binding parameter (2:VARCHAR) <- [tx2-B]
+03:43:52.634 [tx2        ] BIND      binding parameter (3:BIGINT) <- [3]
+03:43:52.634 [tx2        ] BATCH     Executing JDBC batch (1 / 1000) - [lab.optlock.classic.entity.ClassicOrder#UPDATE]
+03:43:52.671 [Test worker] NOTE      tx2 가 tx1(backend 218)의 잠금 해제를 기다리는 중 — pg_blocking_pids 로 확인 (대기 중인 backend: [251])
+03:43:52.672 [tx1        ] NOTE      COMMIT 시작
+03:43:52.672 [tx1        ] NOTE      COMMIT 완료
+03:43:52.673 [tx2        ] NOTE      COMMIT 완료
+03:43:52.674 [Test worker] SQL       select co1_0.id,co1_0.field_a,co1_0.field_b from lab_classic.classic_order co1_0 where co1_0.id=?
+03:43:52.674 [Test worker] BIND      binding parameter (1:BIGINT) <- [3]
+03:43:52.676 [Test worker] NOTE      최종 DB 값: fieldA=init-A, fieldB=tx2-B
